@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}\usepackage[margin=2.7cm]{geometry}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\title{A computer-assisted upper bound $V<2.31294$ in Robbins' problem}\author{Hugo Moriceau\thanks{Mathematics, programs and text prepared with Claude (Anthropic). Not peer reviewed.}}\date{27 December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Let $V$ be the limiting least expected rank in Robbins' problem. We compute, without simulation, an upper bound for the expected rank of an explicit stopping rule that remembers up to eight rejected observations, by their bins only. This gives $V<2.31294$; the best proved bound we know of is $2.313633$ (Gnedin and Carreira, arXiv:2612.20230). The proof depends on a double-precision computation, whose rounding errors are estimated in Section~\ref{S:round}, not on interval arithmetic.
+\end{abstract}
+\section{Setting}
+We use the planar Poisson model: atoms $(t,x)$, $0<t<1$, $x>0$, of unit intensity, observed in the order of $t$; the loss of stopping at an atom is its rank among all atoms, and $V$ is the least expected loss (Gnedin and Carreira). The \emph{level} of $(s,x)$ at time $t$ is $(1-t)x$, and $\tau=-\log(1-t)$. At time $\tau$ the levels of the past atoms, if no selection were made, form a Poisson process of density $D=e^\tau-1$. After any time the future is a copy of the model in the levels.
+
+\begin{lemma}\label{L:chi}
+Let $b>1$ and let $\chi_b$ be the rule ``stop at the first atom of level at most $b$''. If the past atoms have levels $w_1,w_2,\dots$, the expected loss of $\chi_b$ is $J_b+\sum_j p_b(w_j)$, where
+\[
+J_b=1+\tfrac b2+\tfrac1{b^2-1},\qquad p_b(w)=1-\tfrac w{b+1}\ (w\le b),\qquad p_b(w)=\tfrac{(w/b)^{-b}}{b+1}\ (w>b).
+\]
+\end{lemma}
+\begin{proof}
+The rule stops after an exponential log-time $s$ of rate $b$, at a level uniform on $[0,b]$. An atom of level $w$ has then level $we^{-s}$, and lies below the selected one with probability $(1-we^{-s}/b)^+$. The mean over $s$ is $p_b(w)$. In $J_b$, the term $b/2$ counts the later atoms. The atoms which arrive before the stop have levels above $b$, at rate $dw\,ds$; the time before the stop has mean $1/b$, and they contribute $\frac1b\int_b^\infty p_b(w)\,dw=\frac1{b^2-1}$.
+\end{proof}
+\section{The rule and its fictitious loss}\label{S:rule}
+Fix $W>2$, $\rho>1$, integers $K,N$, and $g_k=W\rho^{k-K}$. Bin $0$ is $[0,g_0]$, bin $k$ is $(g_{k-1},g_k]$, of width $h_k$. The log-time axis is cut into steps of length $\log\rho$. In a step, an atom is described by $v\in[0,v_{\max}]$, $v_{\max}=1-1/\rho$, and by $y$, its level in units of the \emph{start} of the step; the intensity is $dv\,dy$, and the level is $(1-v)y$. At the end of a step bin $k$ becomes exactly bin $k-1$.
+
+The rule sees only the vector $n=(n_0,\dots,n_K)$ of the numbers of past atoms in the bins; atoms above $W$ are ignored. Each step is divided into substeps. In a substep, an atom in bin $k$ is accepted if and only if its distance to the lower end of the bin is less than a number $x_k(n)$, fixed for the substep. The rule may switch to one of finitely many $\chi_b$ at the end of a substep; it does so when more than $N$ atoms are seen, and at the final time.
+
+\begin{lemma}\label{L:fict}
+The expected loss of the rule is at most its loss in the fictitious model in which each rejected atom of bin $k\ge1$ is replaced, at its arrival, by an independent uniform point of bin $k$, and in which atoms of bin $0$ are counted at level $0$. In the fictitious model, given $n$ and the history of $n$, the atoms of bins $k\geq1$ are independent and uniform in their bins, and the atoms above $W$ are Poisson of density $D$.
+\end{lemma}
+\begin{proof}
+A rejected atom of bin $k$ is uniform on the part of the bin above $x_k(n)$, so it is stochastically larger than a uniform point of the bin. Couple the two so that the fictitious point is never higher. The counts, hence the decisions, are the same, and an atom contributes to the loss through the event that it lies below the selected atom, which is monotone. The same holds for bin $0$. For the second statement: decisions use counts only, $D$ does not depend on them, and at the end of a step the bins are mapped to one another by a scaling, which preserves uniformity; atoms that enter the top bin are Poisson with mean $Dh_K$ and uniform there.
+\end{proof}
+Hence accepting an atom at $y$ in bin $k\ge1$ costs, in mean, $1+\sum_{i<k}n_i+n_k(y-g_{k-1})/h_k+(1-v)y$, and in bin $0$ it costs $1+n_0+(1-v)y$. Rejecting leads to $n+e_k$. Switching to $\chi_b$ costs
+\begin{equation}\label{Y}
+Y_b(v,n)=J_b+n_0+\sum_{k\ge1}\frac{n_k}{h_k}\int_{g_{k-1}}^{g_k}p_b((1-v)y)\,dy+(D_0+v)\int_W^\infty p_b((1-v)y)\,dy,
+\end{equation}
+where $D_0$ is the density at the start of the step. (An atom rejected with $|n|=N$ adds the mean of $p_b$ over its bin.)
+\section{A certified recursion}
+On a substep $[v_1,v_0]$ of length $d=v_0-v_1$ let $r=v_0-v$ be the time to its end. For fixed cuts, the loss $u(r,n)$ satisfies $u'=F(r,u)$ with
+\[
+F(r,u)(n)=\sigma(r,n)+(\mathcal Lu)(n),\qquad (\mathcal Lu)(n)=\sum_k(h_k-x_k(n))\,u(n+e_k)\,1_{|n|<N}-W\,u(n),
+\]
+where $\sigma$ collects the costs of acceptance, affine in $r$, and for $|n|=N$ the terms $(h_k-x_k)\bigl(Y_b+\text{mean of }p_b\bigr)$, with $b$ fixed.
+\begin{lemma}\label{L:super}
+Let $U\ge u(0,\cdot)$. Put
+\[ f=F(0,U),\quad a=\tfrac{1}{2d}\bigl(F(d,U+df)-f\bigr),\quad c_0=\tfrac13\mathcal La,\quad \beta=\tfrac d3(\mathcal Lc_0)^+, \]
+and let $\eta\ge\frac d3W\max\beta$ be a constant. Then $u(r,\cdot)\le U+rf+r^2a+r^3(c_0+\beta+\eta)$ for $0\le r\le d$.
+\end{lemma}
+\begin{proof}
+The functions $p_b$ are convex and decreasing, so $v\mapsto p_b((1-v)y)$ is convex. The last term of \eqref{Y} is a constant times $(D_0+v)(1-v)^{-b}$, a product of increasing convex functions. So $\sigma(\cdot,n)$ is convex, and lies below its chord $\bar\sigma$ on $[0,d]$. Let $\bar F$ be $F$ with $\bar\sigma$ for $\sigma$; it agrees with $F$ at $r=0,d$, and $r\mapsto\bar F(r,U+rf)$ is affine, equal to $f+2ar$. Let $w$ be the cubic of the statement and $c=c_0+\beta+\eta$. Then
+\[
+w'-\bar F(r,w)=3r^2c-r^2\mathcal La-r^3\mathcal Lc=r^2\bigl(3\beta+3\eta-r\mathcal Lc_0-r\mathcal L\beta-r\mathcal L\eta\bigr)\ge0,
+\]
+since $3\beta\ge r\mathcal Lc_0$, $\mathcal L\beta\le W\max\beta\leq 3\eta/d$ and $\mathcal L\eta\le0$. So $w'\ge F(r,w)$, $w(0)\ge u(0)$; as $\mathcal L$ has nonnegative off-diagonal entries, $w\ge u$.
+\end{proof}
+At the end of a substep (going backward) the bound is replaced by its minimum with $\min_bY_b$, which is allowed since the rule may switch there. At the boundary of two steps, with $\lambda=D h_K$, $D$ the density there, $n^\downarrow$ the shifted vector, $J=N-|n|$ and any $b$,
+\[
+u(n)\le\sum_{j\le J}\frac{e^{-\lambda}\lambda^j}{j!}\,u(n^\downarrow+je_K)+\sum_{j>J}\frac{e^{-\lambda}\lambda^j}{j!}\bigl(Y_b(0,n^\downarrow)+j\,\bar p_{b,K}\bigr),
+\]
+with $\bar p_{b,K}$ the mean of $p_b$ over bin $K$; here the last term of $Y_b$ is taken with the density $D$ above $W$. At the final time $u=\min_bY_b$. Every choice of cuts gives a valid bound; the program takes those which are optimal for a prediction of $u$ at the middle of the substep.
+\section{Result}
+\begin{theorem} $V<2.31294$. \end{theorem}
+The program \texttt{upper/upper.c} implements the recursion. With $K=26$, $N=8$, $W=3.1$, $\rho=1.07$, three substeps, $25$ steps (final log-time $1.691$; $23\,535\,820$ states) and
+\[ b\in\{1.6,1.7,1.8,1.9,2,2.1,2.2,2.3,2.45,2.6,2.8\}, \]
+it returns $u(0)\le2.3129300$. A lighter run ($K=28$, $N=7$, $W=3.3$, $\rho=1.07$, two substeps; $44$ seconds) returns $2.3133299$, already below $2.313633$.
+\subsection{Rounding}\label{S:round}
+The computation is in IEEE double precision, not in interval arithmetic; the following estimate is made by hand. All stored values are below $20$, and one evaluation of $F$ is a sum of at most $27$ products with total weight $W$, so its error is below $10^{-11}$; the differences in the means of $p_b$ over the bins have errors below $10^{-12}$. Since $\mathcal L$ and the boundary step are (sub-)Markovian, errors of the source and of the stored values are not amplified: they add up along the at most $75$ substeps and $25$ boundaries. The total is below $10^{-8}$, while the statement leaves a margin of $10^{-5}$ over the computed value. The dependence on the C library is through \texttt{exp} and \texttt{pow}, assumed accurate to a few units in the last place.
+\subsection{Checks}
+\begin{itemize}
+\item A second program, written separately in Python with another time scheme (fourth-order Runge--Kutta) and numerical quadrature for \eqref{Y}, agrees: for $W=3$ and $(K,N,\rho)=(6,3,1.22)$ it gives $2.319723$ against $2.319732$, and for $(5,4,1.25)$ $2.319736$ against $2.319717$ (48 and 160 substeps; the Python values are approximations, not bounds).
+\item Simulation for $K=14$, $N=5$, $W=3.2$, $\rho=1.18$, where the recursion gives $2.316884$. The fictitious model of Lemma~\ref{L:fict} gives $2.31668\pm0.00011$ (standard error, $1.24\cdot10^8$ paths), $1.9$ standard errors below the computed bound. The real rule, with true positions and true ranks, gives $2.31570\pm0.00012$ ($10^8$ paths), below the bound, as Lemma~\ref{L:fict} requires.
+\end{itemize}
+These checks support the program; they are not part of the proof.
+\end{document}

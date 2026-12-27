@@ -1,0 +1,71 @@
+{
+ "purpose": "Run B: bounded scores; confidence bounds for V by betting with fixed bets, alpha = 1e-4 on each side",
+ "written": "before the run started",
+ "time_written": "2026-12-27 04:58:42 UTC",
+ "program": "robbins_pdb.c",
+ "sha256_source": "d7141ce321c8e472835c7134c06d76bcd359eeb4a72100e4c1801e676954da68",
+ "sha256_binary": "a866725b38c5b59a266428c6eba7c078fb16c1e7db060b5c724dddf6b82404ca",
+ "compiler": "gcc -O2 -march=native -Wall -Wextra -lm",
+ "seed": 20261228,
+ "n": 400000000,
+ "chunks": 16,
+ "chunk_size": 25000000,
+ "bsize": 100000,
+ "parameters": {
+  "c": "0.045",
+  "c1": "0.3",
+  "delta": "0.06",
+  "mcap": "1000",
+  "psicap": "5",
+  "extratio": "40000",
+  "epsbin": "0.001"
+ },
+ "defaults": "L=20 cap=8 cmax=0.5 tmax=7 dgrid=0.1 epsr=0.005 thetaf=1 gslack=1 eta=0 mus=1",
+ "betting": {
+  "lamlo": "0.00099601593625498",
+  "m0lo": "2.30616",
+  "lamup": "0.0062",
+  "m0up": "2.306613"
+ },
+ "certify": {
+  "mcap": 1000,
+  "psicap": 5,
+  "gslack": 1,
+  "L": 20,
+  "alpha_per_side": "0.0001",
+  "lamlo": "0.00099601593625498",
+  "m0lo": "2.30616",
+  "lamup": "0.0062",
+  "m0up": "2.306613"
+ },
+ "sha256_certify_script": "e1beb8f3e7deeb57839ce84e37e292528f2a883c8252a29b025634443b462240",
+ "sure_bounds": {
+  "lower_score_at_least": -1001.5,
+  "upper_score_at_most": 6.003333333333333
+ },
+ "primary_result": "the interval [l, u] returned by certify_bounds.py on all batch lines of the 16 chunks; it is valid only if the program counts no departure (nviol = 0)",
+ "secondary_results": "sample means, standard deviations and standard errors of the two scores and of their difference; normal-approximation bounds; forced stops by reason; guard events; extremes of the scores; time",
+ "sample_size_rule": "fixed: all 16 chunks; the bounds are not looked at before all chunks are complete; a chunk that fails for a technical reason is run again with the same seed and offset (paths are reproducible)",
+ "choices_made_on": "pilot runs on seed 777 (4e6 paths per cap level) and the earlier run on seed 20261227; predicted outcome: l about 2.306158, u about 2.306614",
+ "mcap": 1000,
+ "psicap": 5,
+ "gslack": 1,
+ "L": 20,
+ "alpha_per_side": "0.0001",
+ "lamlo": "0.00099601593625498",
+ "m0lo": "2.30616",
+ "lamup": "0.0062",
+ "m0up": "2.306613",
+ "added_after_the_run": "the top-level copies of the section 'certify' (mcap, psicap, gslack, L, alpha_per_side, lamlo, m0lo, lamup, m0up), this note and the section 'outcome'; everything else is the plan as written before the run (sha256 of that file: 2799c39f83ddb560705e5bf5af10fdf8986f47d73be5eb63ce51d884d0a9926a)",
+ "outcome": {
+  "n": 400000000,
+  "lower_bound": 2.3061638,
+  "upper_bound": 2.3066143,
+  "valid": true,
+  "mean_lower_score": 2.30618756511016,
+  "mean_upper_score": 2.3066068540275784,
+  "forced_stops": 10886,
+  "departures_counted": 0,
+  "minutes_on_two_cores": 57.8
+ }
+}

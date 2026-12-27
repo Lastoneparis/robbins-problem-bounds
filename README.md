@@ -1,0 +1,75 @@
+# Robbins' problem: V < 2.31294 (computer-assisted proof) and 2.306449 ≤ V ≤ 2.306522 (99.98 % confidence)
+
+Robbins' problem asks for the least expected rank V that can be achieved when selecting online one of n i.i.d. uniform observations, as n → ∞. Neither the optimal rule nor V is known.
+
+This repository has two separate results.
+
+**1. Upper bound V < 2.31294, without simulation.** It is the expected rank of an explicit rule that remembers up to eight rejected observations by bins, bounded by a deterministic recursion. The best proved upper bound we know of is 2.313633 (Gnedin & Carreira). The proof relies on a double-precision computation with a hand estimate of the rounding errors, not on interval arithmetic: [paper/upper_bound.pdf](paper/upper_bound.pdf). It does **not** improve their lower bound 2.2202.
+
+**2. A narrower statistical interval.** The repository gives a simulation scheme with proved inequalities E S⁻ ≤ V ≤ E S⁺ and surely bounded scores. A run of 4·10⁸ paths, with its plan fixed beforehand, gives
+
+**2.306449 ≤ V ≤ 2.306522, confidence at least 99.98 %, width 7.3·10⁻⁵.**
+
+**The second result is a statistical statement, not a proved numerical bound.** It assumes that the pseudo-random generator behaves as independent uniforms, it does not cover rounding errors, and nothing here has been peer reviewed.
+
+| Bounds on V | Nature | Source |
+|---|---|---|
+| 1.8502 < V < 2.3268 | proved | Assaf & Samuel-Cahn 1996; Bruss & Ferguson 1993 |
+| 2.2202 < V < 2.313633 | proved | [Gnedin & Carreira, arXiv:2612.20230](https://arxiv.org/abs/2612.20230) |
+| **V < 2.31294** | computer-assisted proof, double precision | **this repository** |
+| 2.2731 ≤ V ≤ 2.3088 | statistical, 99.9 % per side | [Mazzella 2026](https://doi.org/10.5281/zenodo.23899928) |
+| 2.305939 ≤ V ≤ 2.306646 | statistical, 99.98 % | [Meng, hexagon:2611.01462 v2](https://hexagonmath.org/abs/2611.01462) |
+| 2.306163 ≤ V ≤ 2.306615 | statistical, 99.98 % | our companion draft, [companion/](companion/) |
+| **2.306449 ≤ V ≤ 2.306522** | statistical, 99.98 % | **this repository** |
+
+The interval is about 9.7 times narrower than Meng's and 6.2 times narrower than our own earlier one, and lies inside both.
+
+## What is new in the statistical interval
+Details and proofs: [paper/robbins_enriched_martingale.pdf](paper/robbins_enriched_martingale.pdf).
+
+1. **A richer martingale with an exact compensator.** The earlier interval was wide because of the martingale, not the sampling: 0.00042 of its 0.00045. The integrand now uses an estimate D of the remaining gain, both in the threshold and in the response to a rejected atom. The compensator stays elementary. The gap E S⁺ − E S⁻ falls from 4.2·10⁻⁴ to 5.8·10⁻⁵.
+2. **Low-noise fitting.** The scheme itself provides an unbiased pathwise target for D, with the martingale as control variate. Validity does not depend on the fit: a poor network only widens the interval.
+3. **A sharper terminal bound**, which adds the expected number of later atoms to the frozen ranks, solved exactly on time slabs.
+
+Meng's integrand already has the same general form, with a trained network. Points 1–3 concern the exact compensator, the fitting target and the terminal bound.
+
+## Check the upper bound
+Written for macOS (`clang`, Grand Central Dispatch). About 45 s and 3 min on a 10-core or larger Mac:
+```
+clang -O3 -mcpu=native -o upper/upper upper/upper.c -lm
+./upper/upper 28 7 3.3 1.07 2 25      # V <= 2.3133299
+./upper/upper 26 8 3.1 1.07 3 25      # V <= 2.3129300
+python upper/check_upper.py 6 3 3 1.22 7 48     # second implementation, small case
+```
+
+## Check the statistical interval
+```
+python src/certify_rich.py run/batches.csv run/plan.json     # recompute the interval from the batch sums (rational arithmetic)
+```
+Rerun a piece of the final run (chunk k covers paths k·10⁷ to (k+1)·10⁷ − 1; each path has its own random stream):
+```
+clang -O3 -mcpu=native -ffp-contract=off -o src/rich src/robbins_rich.c -lm
+./src/rich seed=20261229 first=0 n=100000 c=0.045 c1=0.3 delta=0.06 net=data/n3.net hold=0.03 ntest=8 nslab=128 mcap=500 psicap=5 gslack=1 extratio=40000 epsbin=0.001 lamlo=0.001984783325835263 m0lo=2.306445 lamup=0.0175 m0up=2.306526
+```
+The line `B 0` should match the first row of `run/batches.csv` (last digits may differ on another processor).
+
+Independent recomputation of single paths, and test of the terminal bound (numpy, scipy):
+```
+./src/rich seed=31 n=70 c=0.045 c1=0.3 delta=0.06 net=data/n3.net hold=0.03 ntest=8 nslab=128 mcap=4 psicap=2.5 gslack=0.2 extratio=400 epsbin=0.002 dump=70 dumpfile=d.txt > /dev/null
+python src/verify_rich.py d.txt C0=0.045 D0=0.06 NSLAB=128 NTEST=8 EXTMAX=20000 MCAP=4 PSICAP=2.5 GSLACK=0.2     # every counter under "bad" must be 0
+clang -O2 -ffp-contract=off -o src/slab_test src/slab_test.c -lm && python src/test_slab.py
+```
+
+## Contents
+- `paper/`: the note (TeX, PDF)
+- `upper/`: deterministic upper bound, second implementation, simulation of the rule
+- `src/`: simulator (`robbins_rich.c`, `rich_net.h`, `slab.h`), training (`gen.sh`, `train.py`), verifiers, certification
+- `data/n3.net`: the network used
+- `run/`: plan written before the run, all 4000 batch sums, result
+- `verify/`: output of the independent recomputation
+- `companion/`: the earlier draft on which the note builds, with its program and data
+
+## Credits
+Project run by Hugo Moriceau; mathematics, programs and text prepared with Claude (Anthropic). The work builds on the Poisson model of Gnedin and Carreira, on the duality of Rogers and of Haugh and Kogan, and on Meng's use of bounded scores and betting bounds (Waudby-Smith and Ramdas).
+
+Corrections and independent checks are welcome. MIT License.

@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{lemma}{Lemma}\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\E}{\mathbb{E}}\newcommand{\PP}{\mathbb{P}}\newcommand{\dd}{\mathrm{d}}\newcommand{\cG}{\mathcal{G}}\newcommand{\cF}{\mathcal{F}}
+\newcommand{\qt}{\tilde q}
+\input{numbers}
+\title{Robbins' problem: an enriched martingale with an exact compensator,\\ and a narrower confidence interval for $V$}
+\author{Hugo Moriceau\thanks{Mathematics, programs and text were prepared with an AI system (Claude, Anthropic). Not peer reviewed.}}
+\date{27 December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Let $V$ be the limiting value of Robbins' problem, the least expected rank of an observation selected online from
+i.i.d.\ uniform observations. We report the interval
+\[ \rLo\ \le\ V\ \le\ \rUp \]
+with confidence at least $99.98\%$, under the assumptions of Section~\ref{sec:limits}. Its width is $\rW$, about $\rratMeng$ times
+less than that of the interval $[2.305939,\,2.306646]$ of Meng at the same level, which contains it. The starting point is our earlier
+scheme with an explicit martingale, whose width was almost entirely due to the martingale and not to sampling. We let the
+integrand depend on an estimate $D$ of the remaining gain of the rule, both in the threshold and in the response to a rejected atom,
+in a form for which the compensator is still elementary. $D$ is fitted on pathwise targets that the scheme itself provides
+with small noise. We also prove a sharper terminal bound, which allows a lower cap. The statement is statistical; it is not a certified enclosure.
+\end{abstract}
+
+\section{What is known}
+\begin{center}\begin{tabular}{lll}\toprule
+Statement & Nature & Source\\\midrule
+$1.8502<V<2.3268$ & proved & \cite{AS96,BF93}\\
+$2.2202<V<2.313633$ & proved & Gnedin--Carreira \cite{GC26}\\
+$2.2731\le V\le2.3088$ & statistical, $99.9\%$ each side & Mazzella \cite{Maz26}\\
+$2.305939\le V\le2.306646$ & statistical, $99.98\%$ & Meng \cite{Meng26}, v2\\
+$2.306163\le V\le2.306615$ & statistical, $99.98\%$ & companion draft \cite{Comp}\\
+$\mathbf{\rLo\le V\le\rUp}$ & statistical, $99.98\%$ & \textbf{this note}\\\bottomrule
+\end{tabular}\end{center}
+
+\section{Setting}\label{sec:setting}
+We use the planar Poisson model \cite{GC26} and the notation and results of \cite{Comp}, recalled briefly. In log-time $\tau$, atoms arrive as a unit Poisson
+process in $(\tau,z)$, $z$ being the level; the level of an atom then decreases like $e^{-\tau}$. An arrival of level $z$ with $N$ earlier atoms
+below it has expected final rank $Z=1+N+z$. Atoms of level at most $L=20$ are \emph{near}; $\cG$ is their filtration, $\cF$ the full one. With
+$p(w)=1-w/3$ for $w\le2$ and $p(w)=4/(3w^2)$ for $w>2$, the value of continuing with the rule ``first atom of level at most $2$'' is
+$Y_\tau=\frac73+\sum_{\text{near}}p(w_j)+4(e^\tau-1)/(3L)$. Between two events (arrivals, entries at level $L$, crossings of level $2$, scheduled refresh
+times) the configuration moves deterministically. If $M$ is a martingale null at $0$, then $\E[Z_\rho-M_\rho]$ is the expected rank of the rule $\rho$, and
+$\E\min_i(Z_i-M_{\tau_i})\le V$ \cite{Rogers02,HK04}, with a stopping time and a terminal lower bound to close the path \cite[Theorem~5]{Comp}.
+
+\section{The enriched martingale}\label{sec:mart}
+In \cite{Comp} the martingale compensates jumps $\min\{Z-(Y-c),\,p(z)\}$ with $c$ almost constant. The jump of the ideal martingale is
+$\min\{Z-V(\mathbf c),\,V(\mathbf c\cup z)-V(\mathbf c)\}$, where $\mathbf c$ is the configuration. If $D(\mathbf c)$ estimates $Y(\mathbf c)-V(\mathbf c)$, both terms should be corrected:
+\[ V(\mathbf c)\approx Y-D(\mathbf c),\qquad V(\mathbf c\cup z)-V(\mathbf c)\approx p(z)-q(z),\quad q(z)=D(\mathbf c\cup z)-D(\mathbf c). \]
+Meng's integrand \cite{Meng26} has this general form too, with a network for both terms; what we add is a form whose compensator is
+exact, and a way of fitting $D$ (Section~\ref{sec:fit}).
+
+\paragraph{Definition.} Fix nodes $0=\zeta_0<\dots<\zeta_{15}=L$. At each event time $\sigma$ choose, from the past, a shift $c\in[0,\frac12]$, node values
+$|q_i|\le\frac15$, and a threshold $\theta(u)\le\kappa=8$ following until the next event one of the four laws of \cite{Comp} (it follows an atom; the exact root below $2$; linear;
+constant), started at the root of $Z-(Y-c)=p(z)-q(z)$. Let $m$ be the cell $[\zeta_m,\zeta_{m+1}]$ that contains the
+largest value $\theta$ can take before the scheduled refresh time. Let $\qt$ be the affine function $A+Bz$ of that cell on $[0,\zeta_{m+1}]$, and the piecewise
+linear interpolant of the $q_i$ above. The integrand is
+\[ g(z)=\begin{cases}1+N(z)+z-Y+c,&z<\theta,\\ p(z)-\qt(z),&\theta\le z\le L,\\ 0,&z>L,\end{cases}\qquad M=\sum_{\text{near arrivals}}g-\int\!\!\int_0^L g\,\dd z\,\dd\tau .\]
+$M$ is a square-integrable $\cF$-martingale on bounded intervals: $g$ is predictable and has the same bounds as in \cite[Lemma~3]{Comp}, up to a constant.
+
+\begin{lemma}[exact compensator]\label{lem:comp}
+On an interval of length $\Delta$ between events, the compensator is that of \cite[Appendix~A]{Comp} (the case $\qt=0$) minus
+\[ \Delta\Bigl(\int_{\zeta_{m+1}}^{L}\qt+A\,\zeta_{m+1}+\tfrac12B\,\zeta_{m+1}^2\Bigr)-A\int_0^\Delta\theta(u)\,\dd u-\tfrac12B\int_0^\Delta\theta(u)^2\,\dd u .\]
+All three terms are elementary for the four threshold laws.
+\end{lemma}
+\begin{proof} $\theta(u)\le\zeta_{m+1}$ on the interval, so $\int_{\theta(u)}^L\qt=\int_{\zeta_{m+1}}^L\qt+A(\zeta_{m+1}-\theta)+\frac B2(\zeta_{m+1}^2-\theta^2)$; integrate in $u$. The integrals of $\theta$ and $\theta^2$ already
+occur in \cite{Comp}.\end{proof}
+
+\paragraph{Sure bounds.} As in \cite[Section~9]{Comp}, a path is stopped at the first event at which $M\ge C$, or $Y-M\ge B_0$ before the rule has selected, or $\tau=7$; and events are
+added so that $M$ rises by at most $C+1-M$, and $Y-M$ by at most $B_0+1-(Y-M)$, between events. The inequalities used there become
+$-\gamma\le\theta(Y-1-c)+\bar q$ and $\gamma\le\frac12\theta^2+k\theta+2+\bar q$, where $\bar q\ge\int_\theta^L|\qt|$ is computed at $\sigma$; the bound for arrivals above $L$ is lowered by $\bar q\Delta$.
+\begin{proposition}\label{prop:sure}
+$\E S^-\le V\le\E S^+$, and surely $S^-\ge-(C+\frac32)$ and $S^+\le B_0+\frac32$.
+\end{proposition}
+\begin{proof} The first statement is proved as in \cite{Comp}, which uses only that the integrand is predictable. Next, $|\qt|\le0.43$ on $[\theta,L]$: above $\zeta_m$, $|\qt|\le\frac15$; below, $\theta$ can be under $\zeta_m$ only if it has decreased,
+that is, if it follows an atom, by at most $\theta(1-e^{-0.1})\le0.0952\,\zeta_{m+1}$, while $|B|\le0.4/(\zeta_{m+1}-\zeta_m)$ and $\zeta_{m+1}/(\zeta_{m+1}-\zeta_m)\le6$ for our nodes; hence $|\qt|\le0.2+0.0952\cdot0.4\cdot6<0.43$.
+So a jump at $z\ge\theta$ is at most $1.43$. A jump at $z<\theta$ is at most $1+c\le\frac32$, by the argument of \cite{Comp} with offset $\delta=c+q(\theta)$ clipped to $[0,\frac12]$. Thus $M\le C+1+\frac32$ up to the stop; candidates are at least $1-M_--\frac32$, the
+terminal term is at least $1-M$, and both are at least $-(C+\frac32)$. For $S^+$: before the stop $Y-M\le B_0+1$; an arrival with $z\ge\theta$ changes $Y-M$ by $p-(p-\qt)=\qt$, an entering atom by $p(L)<0.01$.\end{proof}
+
+\section{A sharper terminal bound}\label{sec:slab}
+The bound of \cite{Comp} freezes the ranks at the stop and ignores later atoms; in dense states it is too low by about $1.43$. We keep the expected number of later atoms below the selected one.
+\begin{lemma}\label{lem:slab}
+Let $T^*$ be a stopping time, $0=e_0<e_1<\dots<e_G$ the levels at $T^*$ of a finite $\cF_{T^*}$-measurable set of $n$ atoms, and $n_j$ the number of them of level at most $e_j$. Let $\nu\ge1$ be an integer. For $r$ in the slab $[\frac i\nu,\frac{i+1}\nu)$ put $\kappa_j=1+n_j+\frac i\nu e_j$ and
+\[ a(r,v)=\sum_{j=0}^{G-1}(e_{j+1}-e_j)\,(v-\kappa_j)^+ .\]
+Let $v$ solve $v'(r)=-a(r,v)$, $v(0)=n+1$. Then every rule that selects after $T^*$ has conditional expected rank at least $\Lambda=v(1)$.
+\end{lemma}
+\begin{proof}
+Let $r=(1-t)/(1-t^*)$ be the remaining fraction of time and $w=xe^{-T^*}$. After $T^*$ the atoms form a unit Poisson process in $(r,w)\in(0,1)\times(0,\infty)$, independent of $\cF_{T^*}$, read with $r$ decreasing. An atom selected at $(r,w)$ has expected final rank at least
+$1+\#\{j:\text{level}_j<w\}+rw$, since $(1-t)x=rw$ later atoms are expected below it. On the slab this is at least $\ell(r,w):=\kappa_j$ if $w\in(e_j,e_{j+1}]$, and at least $\ell(r,w):=n+1$ if $w>e_G$. Selecting nothing costs $\infty\ge n+1$. As $v\le n+1$, $\int_0^\infty(v-\ell(r,w))^+\dd w=a(r,v)$. The process
+$Q_r=\sum(v(r_i)-\ell(r_i,w_i))^+-\int_r^1a(s,v(s))\,\dd s$, the sum being over the atoms arrived since $T^*$, is a martingale (bounded integrand vanishing for $w>e_G$). If the rule selects $(r,w)$, its loss is at least
+$v(r)-(v(r)-\ell(r,w))^+\ge v(r)-\sum(v(r_i)-\ell(r_i,w_i))^+=v(1)-Q_r$, because $v(r)=v(1)+\int_r^1a$; the same holds at $r=0$ if nothing is selected. Take expectations.
+\end{proof}
+On a slab $a$ is piecewise linear and increasing in $v$, so $v$ is computed exactly, one logarithm per breakpoint. With $\nu=1$ this is the bound of \cite{Comp}. Moving atoms upwards keeps the bound valid, so far atoms can be grouped as there. At a forced stop we take $\nu=128$: the shortfall
+$Y-\Lambda$ was on average $0.46$ instead of $1.43$ (705 forced stops at $C=80$). For the ordinary stopping test we take $\nu=8$ when there are fewer than $400$ near atoms.
+
+\section{Fitting \texorpdfstring{$D$}{D}}\label{sec:fit}
+Let $\pi$ be the rule in force. From a state at time $\tau$, let $\rho'$ be the next time at which an arrival falls below the threshold. By optional stopping,
+\[ \E\bigl[(Y_\tau-M_\tau)-(Z_{\rho'}-M_{\rho'})\,\big|\,\cG_\tau\bigr]=Y_\tau-\E[\text{rank of }\pi\text{ restarted at }\tau\mid\cG_\tau], \]
+which is the function we want. The variable on the left is available at every event of every simulated path, and $M$ acts as a control variate: its conditional standard deviation is a few hundredths, against more than one for the rank itself. We regress it on $58$ features of the near
+configuration (soft counts and margins at $17$ levels, the twelve lowest levels, the base threshold). A first network ($3\times256$) learns $D$; a second one ($128$ and $96$ units) learns $c=D(\mathbf c)$ and the values $q_i$, from the first evaluated at $\mathbf c$ and at $\mathbf c\cup z$ for random $z$.
+The simulation is then repeated with the new martingale, whose targets are less noisy.
+
+The outputs are clipped and are functions of the past, so \emph{the validity of the bounds does not depend on the quality of the fit}. The network is evaluated after an arrival, or when its last value is older than $0.03$; for $\tau>4.8$ the explicit $c$ of \cite{Comp} is used, with $q=0$.
+\begin{table}[h]\centering\begin{tabular}{lcccc}\toprule
+integrand & mean of $S^-$ & mean of $S^+$ & difference & s.d.\ per path\\\midrule
+explicit $c$, $q=0$ \cite{Comp} & $2.306177$ & $2.306599$ & $42.2\pm0.8$ & $0.035$\\
+round 1 (4.0 million states) & $2.306447$ & $2.306512$ & $6.5\pm0.4$ & $0.014$\\
+round 2 (5.3 million) & $2.306458$ & $2.306516$ & $5.8\pm0.4$ & $0.0125$\\
+round 3 (larger network) & $2.306464$ & $2.306519$ & $5.5\pm0.3$ & $0.012$\\\bottomrule
+\end{tabular}\caption{Pilot runs without cap, $10^6$ paths each on the same seed; difference in units of $10^{-5}$. The standard error of the means is $3.5\times10^{-5}$ in the first row and about $1.3\times10^{-5}$ in the others.}\label{tab:rounds}\end{table}
+
+\section{Checks}
+\begin{itemize}\itemsep1pt
+\item With the network switched off, the program reproduces the totals of the program of \cite{Comp} on $10^6$ paths, to all printed digits.
+\item A separate script recomputed $570$ paths ($23\,530$ intervals, $29$ forced stops, including runs with tight caps so that caps and guards act) from the atoms alone: compensators by quadrature of the definition, thresholds by root finding, ranks, both scores, the bound of Lemma~\ref{lem:slab}, all inequalities used for Proposition~\ref{prop:sure}. The largest discrepancy was $1.2\times10^{-15}$ for a compensator increment and $1.5\times10^{-13}$ overall; no check failed.
+\item On $60$ random configurations the bound of Lemma~\ref{lem:slab} agreed with a numerical solution of its equation (to $5\times10^{-6}$, the accuracy of the solver) and was always below the solution with the loss $1+\#+rw$ itself.
+\item Without early stopping, the mean of $M_T$ on $4\times10^6$ paths (round 1) was $0.0001\pm0.0005$ at $T=0.5$ and $-0.0003\pm0.0011$ at $T=1$.
+\end{itemize}
+
+\section{Final run}\label{sec:run}
+$C=500$, $B_0=5$, $4\times10^8$ paths. The seed, sample size, network, bets and reference points were written to a file, with SHA-256 sums of program and network, before the run; training and pilots used other seeds. Confidence bounds are obtained by betting \cite{WSR24} with one fixed bet per side, $\alpha=10^{-4}$ each, exactly as in \cite[Section~9.2]{Comp}, from the sure bounds of Proposition~\ref{prop:sure}; no limit theorem is used.
+\begin{center}\begin{tabular}{lccc}\toprule & mean & s.d.\ per path & standard error\\\midrule
+$S^-$ & $\rmLo$ & $\rsLo$ & $\rseLo$\\ $S^+$ & $\rmUp$ & $\rsUp$ & $\rseUp$\\ $S^+-S^-$ & $\rgap$ & $\rsdgap$ & $\rsegap$\\\bottomrule\end{tabular}\end{center}
+\[ \boxed{\ \rLox\ \le\ V\ \le\ \rUpx\ }\qquad\text{confidence at least }99.98\%,\quad\text{width }\rW .\]
+Of this width, $\rgap$ is the difference of the means, $\rpLo$ the margin below the mean of $S^-$ (mostly the price of the sure bound $-(C+\frac32)$), and $\rpUp$ the margin above that of $S^+$. The program stopped $\rforced$ paths by force ($\rfallback$ before the rule had selected; $\rhitPsi$ by the cap $B_0$), added $\rguard$ guard events and counted $\rviol$ departures from what the proof uses. The smallest $S^-$ was $\rminLo$ and the largest $S^+$ $\rmaxUp$. The mean of $M$ at the stop was $\rM\pm\rseM$ (expected: $0$).
+
+\section{Limits}\label{sec:limits}
+The confidence level is proved for the ideal algorithm with independent uniform variables. It does not cover rounding errors (no error analysis was made), the pseudo-random generator (xoshiro256\texttt{++}), or an error in the program that the checks above would miss. The proofs, here and in \cite{Comp}, have not been checked by anyone else. This is not a certified bound in the sense of \cite{GC26}, and it does not improve the proved bounds; a separate deterministic computation, in \texttt{paper/upper\_bound.pdf}, gives $V<2.31294$. No closed form for $V$ is suggested.
+
+\begin{thebibliography}{9}\small
+\bibitem{AS96} D.~Assaf, E.~Samuel-Cahn, The secretary problem: minimizing the expected rank with i.i.d.\ random variables, \emph{Adv.\ Appl.\ Probab.} 28 (1996), 828--852.
+\bibitem{BF93} F.~T.~Bruss, T.~S.~Ferguson, Minimizing the expected rank with full information, \emph{J.\ Appl.\ Probab.} 30 (1993), 616--626.
+\bibitem{Comp} Explicit primal and dual scores for Robbins' problem: an exact compensator and a frozen-rank relaxation, working draft, 27 December 2026; in this repository, \texttt{companion/}.
+\bibitem{GC26} A.~Gnedin, M.~C.~S.~Carreira, Robbins' minimum rank problem, 12 December 2026, \href{https://arxiv.org/abs/2612.20230}{arXiv:2612.20230}.
+\bibitem{HK04} M.~B.~Haugh, L.~Kogan, Pricing American options: a duality approach, \emph{Oper.\ Res.} 52 (2004), 258--270.
+\bibitem{Maz26} C.~Mazzella, Improving on memoryless rules in Robbins' problem, with simulation-based bounds on its value, Zenodo, 2026, \href{https://doi.org/10.5281/zenodo.23899928}{doi:10.5281/zenodo.23899928}.
+\bibitem{Meng26} W.~Meng, Numerical bounds for the limiting value of Robbins' problem: bounded scores and nonasymptotic inference, version~2, 16 December 2026, \href{https://hexagonmath.org/abs/2611.01462}{hexagon:2611.01462}.
+\bibitem{Rogers02} L.~C.~G.~Rogers, Monte Carlo valuation of American options, \emph{Math.\ Finance} 12 (2002), 271--286.
+\bibitem{WSR24} I.~Waudby-Smith, A.~Ramdas, Estimating means of bounded random variables by betting, \emph{J.\ R.\ Stat.\ Soc.\ B} 86 (2024), 1--27.
+\end{thebibliography}
+\end{document}

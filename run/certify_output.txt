@@ -1,0 +1,16 @@
+n: 400000000
+alpha_per_side: 0.0001
+lower_bound: 2.3064491
+upper_bound: 2.3065219
+width: 7.28e-05
+mean_lower_score: 2.3064609302095316
+mean_upper_score: 2.3065193298725974
+a: -501.5
+b: 6.5
+min_lower_score: 0.24484671124213264
+max_upper_score: 3.303699947756698
+log_wealth_at_lower: 9.279652476138775
+log_wealth_at_upper: 9.425229402246496
+threshold: 9.210340371977184
+checks: {'no departure counted by the program (nviol = 0)': True, 'smallest lower score >= a': True, 'largest upper score <= b': True, 'bet of the lower side admissible: lam <= 1/(7/3 - a)': True, 'bet of the upper side admissible: lam <= 1/(b - 1)': True}
+valid: True

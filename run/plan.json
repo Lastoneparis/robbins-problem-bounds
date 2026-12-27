@@ -1,0 +1,37 @@
+{
+ "purpose": "Final run, enriched martingale; bounds for V by betting with fixed bets, alpha=1e-4 on each side",
+ "written": "before the run started",
+ "time_written": "2026-12-27T06:56:59+00:00",
+ "seed": 20261229,
+ "n": 400000000,
+ "chunks": 40,
+ "chunk_size": 10000000,
+ "bsize": 100000,
+ "args": "c=0.045 c1=0.3 delta=0.06 net=data/n3.net hold=0.03 ntest=8 nslab=128 mcap=500 psicap=5 gslack=1 extratio=40000 epsbin=0.001",
+ "compiler": "clang -O3 -mcpu=native -ffp-contract=off -lm (Apple M3 Pro)",
+ "mcap": 500,
+ "psicap": 5,
+ "gslack": 1,
+ "L": 20,
+ "alpha_per_side": "0.0001",
+ "lamlo": "0.001984783325835263",
+ "m0lo": "2.306445",
+ "lamup": "0.0175",
+ "m0up": "2.306526",
+ "sha256": {
+  "src/robbins_rich.c": "691f651d6f5388f4df4ae9b59cd0dc6bf400a5098b4691712c5c3399427e0ec6",
+  "src/rich_net.h": "2fa3b712922d1431cb1602bfd555ff2ffce6b1be68f08b1dd862db92a0720c2a",
+  "src/slab.h": "38f5c3c7f97bbabbb28207e29ef80e3140d095224954f63d7b5059335515c338",
+  "src/rich": "71ed712f6f3cbc5f5bcfa1fc557ffb022882f53f19e87a1f05c20d3f8c78ef50",
+  "data/n3.net": "4e56a80180fd0c0563666f54d18c2ecc09ec228a0f893f1c599ac8924d1a3b54",
+  "src/certify_rich.py": "1bc7b38ce65eec042d07b40501c0aeb7d44a3204dac79b62335ec030316eb3f5"
+ },
+ "sure_bounds": {
+  "lower_score_at_least": -501.5,
+  "upper_score_at_most": 6.5
+ },
+ "primary_result": "interval [l,u] returned by certify_rich.py on all batch lines of all chunks; valid only if nviol = 0",
+ "sample_size_rule": "fixed; bounds are not computed before all chunks are complete; a chunk failing for a technical reason is rerun with the same seed and offset",
+ "choices_made_on": "seeds 1000-3009 (training), 555-557, 777 (pilots)",
+ "predicted": "l about 2.30644, u about 2.30653"
+}

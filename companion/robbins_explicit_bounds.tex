@@ -1,0 +1,990 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Tmax}{T_{\max}}
+
+% the figures of the two final runs (Sections 8 and 9.4) are written by the analysis scripts from the runs' output
+\input{numbers}
+
+\title{Explicit primal and dual scores for Robbins' problem:\\
+an exact compensator and a frozen-rank relaxation}
+\author{Working draft\thanks{Programs, simulations and text were prepared with an AI assistant
+(Claude, Anthropic). Nothing here has been peer reviewed.}}
+\date{27 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Robbins' problem asks for the least expected rank $V$ that a stopping rule can achieve when it
+sees independent uniform observations one at a time. In the planar Poisson model we start from
+the rule ``take the first observation whose rescaled value is at most $2$'', whose continuation
+value is explicit. One step of policy improvement gives a selection rule and a martingale of
+compensated jumps. We show that the compensator can be integrated in closed form between
+events, so the martingale is simulated without quadrature, and we give a closed-form lower
+bound for the optimal continuation value (ranks frozen at a stopping time), which lets almost
+every path be stopped early. Each simulated path then yields two scores $S^-$ and $S^+$ with
+$\E S^-\le V\le \E S^+$ proved. Two caps and two guards make $S^-$ bounded below and $S^+$
+bounded above surely, so that confidence bounds follow by betting, without a limit theorem.
+On $\bN$ paths this gives
+\[
+\bLoCert\ \le\ V\ \le\ \bUpCert\qquad\text{with probability at least }99.98\%,
+\]
+an interval of width $\bwidthCert$ \bInsideMeng{} the interval $[2.305939,\,2.306646]$
+obtained at the same level by Meng with a trained network. The sample means of the two scores
+are $\bmLo$ and $\bmUp$. The construction uses no learned component. The statement is
+statistical and relies on floating-point arithmetic and a pseudo-random generator; it is not
+a certified enclosure.
+\end{abstract}
+
+\section{Introduction}
+
+Let $X_1,\dots,X_n$ be independent and uniform on $[0,1]$, observed one at a time, and let
+$R_k=1+\#\{j\le n: X_j<X_k\}$ be the rank of $X_k$. Robbins' problem is to determine
+$v_n=\inf_\tau\E R_\tau$ over the stopping times of the natural filtration, and the limit
+$V=\lim v_n$; see \cite{Bruss05} for its history. Neither an optimal rule nor $V$ is known.
+For a long time the proved bounds were $1.8502<V<2.3268$ \cite{AS96,BF93}. Gnedin and
+Carreira \cite{GC26} recently obtained the certified bounds $2.2202<V<2.313633$. Simulation
+gives sharper statements of a statistical nature: Mazzella \cite{Maz26} reports a rule with
+expected rank about $2.3070$ and bounds $2.2731\le V\le 2.3088$, each at confidence $0.999$;
+Meng \cite{Meng26}, in a revision dated 16 December 2026, reports the interval
+$[2.305939,\,2.306646]$ with coverage at least $99.98\%$, using a rule and a dual martingale
+driven by a trained neural network, scores that are bounded by construction, and confidence
+bounds obtained by betting \cite{WSR24}.
+
+This note shows that the same precision is reached with explicit objects, and makes the
+argument self-contained.
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item The dual martingale is a compensated sum of jumps whose integrand is the one-step
+improvement of an explicit rule (Section~\ref{sec:mart}). We prove that it is a martingale in
+the full filtration of the Poisson process, although its integrand uses only the part of the
+configuration that lies in a window. Its compensator is evaluated in closed form
+(Appendix~\ref{app:formulas}).
+\item The time horizon is handled by a stopping time and a lower bound on the optimal
+continuation value, in which ranks are frozen (Lemma~\ref{lem:frozen}); the bound is explicit,
+so a path stops as soon as nothing can be gained by continuing it.
+\item The same path gives a lower score $S^-$ and an upper score $S^+$, with
+$\E S^-\le V\le\E S^+$ (Proposition~\ref{prop:upper}, Theorem~\ref{thm:dual}).
+\item Numerically, $\E S^-\approx\mLo$ and $\E S^+\approx\mUp$; their difference is known much
+more precisely than either, $\gap\pm\seGap$ (Section~\ref{sec:results}).
+\item Two caps and two guards bound each score surely on the side that matters, and a betting
+bound with a fixed bet then turns $\bN$ paths into the interval $[\bLoCert,\,\bUpCert]$ at
+level $99.98\%$, without any limit theorem (Section~\ref{sec:bounded}).
+\end{enumerate}
+We do not claim more than this. The interval is a statistical statement about a simulation
+carried out in floating-point arithmetic with a pseudo-random generator, not a certified
+enclosure; Section~\ref{sec:discussion} compares it with Meng's and says what is and what is
+not established.
+
+\section{Setting}\label{sec:setting}
+
+\subsection{The planar Poisson model}
+We use the framework of \cite[Section~3]{GC26}. Let $\Pi$ be a Poisson process on
+$[0,1)\times(0,\infty)$ with unit intensity; an atom $(t_i,x_i)$ is a score $x_i$ arriving at
+time $t_i$. Let $(\cF_t)$ be the natural filtration of $\Pi$, and let
+$R_i=1+\#\{j: x_j<x_i\}$ be the final rank of atom $i$. A \emph{rule} is a stopping time
+$\rho\le 1$ such that $\rho$ is an arrival time on $\{\rho<1\}$; its loss is the rank $R_\rho$
+of the atom arriving at $\rho$, and $+\infty$ if $\rho=1$. Then
+\[
+V=\inf_\rho\E R_\rho ,
+\]
+and this value equals $\lim v_n$ \cite[Sections~3 and~5]{GC26}. Atoms arriving after $t_i$
+with a score below $x_i$ are Poisson with mean $(1-t_i)x_i$ and independent of $\cF_{t_i}$, so
+\begin{equation}\label{eq:cost}
+\E[R_i\mid\cF_{t_i}] = 1+\#\{j: t_j<t_i,\ x_j<x_i\}+(1-t_i)x_i ,
+\end{equation}
+and the same holds at a stopping time, by the strong Markov property.
+
+\subsection{Self-similar coordinates}
+Put $\tau=-\log(1-t)$ (log-time) and call $w_j(\tau)=x_je^{-\tau}$ the \emph{level} of atom
+$j$ at log-time $\tau\ge\tau_j$; $z_j=w_j(\tau_j)$ is its level on arrival. The map
+$(t,x)\mapsto(\tau,z)=(-\log(1-t),(1-t)x)$ has Jacobian $1$, so the arrivals form a Poisson
+process $N$ on $[0,\infty)\times(0,\infty)$ with intensity $\dd\tau\,\dd z$. We index the
+filtration by log-time. By \eqref{eq:cost} the expected final rank of atom $i$ given the past is
+\[
+Z_i = 1+N_i+z_i,\qquad N_i=\#\{j:\tau_j<\tau_i,\ w_j(\tau_i)<z_i\},
+\]
+and $\E R_\rho=\E Z_\rho$ for every rule.
+
+\subsection{The near field}
+Fix $L>2$. An atom is \emph{near} at log-time $\tau$ if it has arrived and its level is at
+most $L$. An atom that arrives with $z_j\le L$ is a \emph{near arrival}; one that arrives with
+$z_j>L$ becomes near at the log-time $\log(x_j/L)>\tau_j$, when its level reaches $L$ (it
+\emph{enters}). Let $\cG_\tau\subset\cF_\tau$ be generated by the atoms with $t_j\le t$ and
+$x_j\le Le^{\tau}$, that is, by the history of the near field. Everything we simulate is
+$\cG$-adapted.
+
+\begin{lemma}\label{lem:law}
+\textup{(a)} The near arrivals form a Poisson process on $[0,\infty)\times(0,L]$ with intensity
+$\dd\tau\,\dd z$. \textup{(b)} The entering times form a Poisson process on $[0,\infty)$ with
+intensity $L(e^{\tau}-1)\,\dd\tau$, and an entering atom has level $L$ when it enters.
+\textup{(c)} The two processes are independent. \textup{(d)} For fixed $T$, the atoms that
+have arrived by $T$ and have level above $L$ at $T$ form, in level coordinates, a Poisson
+process on $(L,\infty)$ with intensity $(e^{T}-1)\,\dd w$, independent of $\cG_T$.
+\textup{(e)} Let $\sigma\le T$ be a stopping time of $(\cG_\tau)$ and let $L'<\infty$. Given
+$\cG_\sigma$, the atoms that have arrived by $\sigma$ and have level in $(L,L']$ at $\sigma$
+form a Poisson process on $(L,L']$ with intensity $(e^{\sigma}-1)\,\dd w$.
+\end{lemma}
+\begin{proof}
+The regions $\{(1-t)x\le L\}$ and $\{(1-t)x>L\}$ are disjoint, so the restrictions of $\Pi$ to
+them are independent Poisson processes; (a) is the image of the first under $(t,x)\mapsto
+(\tau,z)$. For (b), map the second by $(t,x)\mapsto\log(x/L)$: with $x=Le^{\varepsilon}$ the
+admissible times are $t<1-e^{-\varepsilon}$, which gives the intensity
+$Le^{\varepsilon}(1-e^{-\varepsilon})\,\dd\varepsilon$. For (d), $\cG_T$ is generated by $\Pi$
+on $[0,t]\times(0,Le^{T}]$ and the atoms in question are those of $\Pi$ on
+$[0,t]\times(Le^{T},\infty)$, with $t=1-e^{-T}$; in the coordinate $w=xe^{-T}$ the intensity
+is $te^{T}=e^{T}-1$. All this is the restriction and mapping theorems for Poisson processes
+\cite[Chapter~5]{LP17}.
+
+For (e), if $\sigma$ takes countably many values the claim is (d) on each event
+$\{\sigma=s\}$. In general let $\sigma_n=2^{-n}(\lfloor2^n\sigma\rfloor+1)$; these are
+stopping times with countably many values, $\sigma_n\downarrow\sigma$ and
+$\cG_\sigma\subset\cG_{\sigma_n}$. Fix $\bar x<\infty$ and let $E_s$ be the set of the
+$(t,x)$ with $t\le1-e^{-s}$ and $Le^{s}<x\le\bar x$. An atom that lies in $E_\sigma$ lies in
+$E_{\sigma_n}$ for all large $n$, and an atom outside $E_\sigma$ is outside $E_{\sigma_n}$ for
+all large $n$; since $\Pi$ has finitely many atoms with $x\le\bar x$, it has the same atoms in
+$E_{\sigma_n}$ as in $E_\sigma$ once $n$ is large. For $A\in\cG_\sigma$ and a bounded
+measurable $f\ge0$, the countable case gives
+$\E[\ind_A\exp(-\sum_{\Pi\cap E_{\sigma_n}}f)]=\E[\ind_A\exp(-\int_{E_{\sigma_n}}(1-e^{-f}))]$,
+and both sides converge as $n\to\infty$ by bounded convergence. Hence, given $\cG_\sigma$, the
+restriction of $\Pi$ to $E_\sigma$ is a Poisson process with unit intensity. Take
+$\bar x=L'e^{T}$ and pass to the coordinate $w=xe^{-\sigma}$.
+\end{proof}
+
+\section{The threshold rule and its continuation value}\label{sec:chi}
+
+For $T\ge0$ let $\chi_T$ be the rule that selects the first atom arriving after $T$ with level
+at most $2$ on arrival. Put
+\[
+p(w)=\begin{cases}1-w/3,& w\le 2,\\ 4/(3w^2),& w>2,\end{cases}
+\qquad \int_0^\infty p=2 .
+\]
+\begin{lemma}\label{lem:chi}
+$\E[R_{\chi_T}\mid\cF_T]=\tfrac73+\sum_{j:\tau_j\le T}p(w_j(T))$, and consequently
+\begin{equation}\label{eq:Y}
+\E[R_{\chi_T}\mid\cG_T]=Y_T:=\tfrac73+\sum_{j\ \mathrm{near\ at}\ T}p(w_j(T))+\frac{4(e^{T}-1)}{3L}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Given $\cF_T$ the later arrivals are a unit Poisson process in $(\tau,z)$, independent of the
+past. The selected atom arrives at $T+E$ with level $2U$, where $E$ is exponential with rate
+$2$, $U$ is uniform and both are independent of the arrivals of level above $2$. Its final
+rank is $1+A+B+C$, where $C$ counts later atoms below it, $A$ earlier atoms (arrived by $T$)
+below it, and $B$ atoms arriving in $(T,T+E)$ below it. By \eqref{eq:cost}, $\E C=\E[2U]=1$.
+An atom of level $w$ at $T$ has level $we^{-E}$ at $T+E$, so it is counted in $A$ with
+probability $\E(1-we^{-E}/2)^+=p(w)$, by a direct integration. An atom arriving at $T+s$,
+$s<E$, with level $z>2$ is counted in $B$ if $ze^{-(E-s)}<2U$; hence
+$\E[B\mid E,U]=\int_0^E(2Ue^{v}-2)^+\dd v$ and
+$\E B=\int_0^\infty e^{-2v}(e^{v}+e^{-v}-2)\,\dd v=\tfrac13$. This proves the first formula,
+which is the case $b=2$ of the continuation value in \cite[Section~4]{GC26}. The second
+follows from Lemma~\ref{lem:law}(d) and Campbell's formula, since
+$(e^{T}-1)\int_L^\infty p=4(e^{T}-1)/(3L)$. The first formula holds at every stopping time of
+$(\cF_\tau)$ by the strong Markov property, and then the second at every bounded stopping
+time of $(\cG_\tau)$, by Lemma~\ref{lem:law}(e) and monotone convergence in $L'$.
+\end{proof}
+
+\section{A family of martingales with an explicit compensator}\label{sec:mart}
+
+\subsection{Definition}
+Let $\kappa\in(2,L]$. Let $\theta$, $c$ and $\delta$ be predictable processes with
+$0\le\theta\le\kappa$ and $0\le c,\delta\le c_{\max}$, all adapted to $(\cG_\tau)$. For an
+arrival of level $z$ at log-time $\tau$ define
+\begin{equation}\label{eq:g}
+g_\tau(z)=\begin{cases}
+1+N_{\tau-}(z)+z-Y_{\tau-}+c_\tau, & z<\theta_\tau,\\
+p(z), & \theta_\tau\le z\le L,\\
+0, & z>L,
+\end{cases}
+\end{equation}
+where $N_{\tau-}(z)$ is the number of near atoms of level below $z$ just before $\tau$, and
+\begin{equation}\label{eq:M}
+M_\tau=\sum_{i:\ \tau_i\le\tau}g_{\tau_i}(z_i)-\int_0^\tau\gamma_s\,\dd s,\qquad
+\gamma_s=\int_0^L g_s(z)\,\dd z .
+\end{equation}
+
+\begin{lemma}\label{lem:mart}
+For every $T$, $(M_\tau)_{\tau\le T}$ is a square-integrable martingale with respect to the
+full filtration $(\cF_\tau)$, and $\sup_{\tau\le T}|M_\tau|$ is square integrable.
+\end{lemma}
+\begin{proof}
+$M$ is the integral of $g$ against the compensated measure $N(\dd s,\dd z)-\dd s\,\dd z$,
+and $\dd s\,\dd z$ is the compensator of $N$ with respect to $(\cF_\tau)$. The integrand is
+predictable for $(\cG_\tau)$, hence for $(\cF_\tau)$: it is built from left limits of adapted
+processes and from the predictable processes $\theta,c$. It vanishes for $z>L$, and
+$|g_s(z)|\le C_T(1+n^*_T)$ for $s\le T$, where $n^*_T$ is the number of atoms with
+$t_j\le 1-e^{-T}$ and $x_j\le Le^{T}$, a Poisson variable; indeed $N_{s-}\le n^*_T$ and
+$\tfrac73\le Y_{s-}\le\tfrac73+n^*_T+4e^{T}/(3L)$. Hence
+$\E\int_0^T\!\!\int_0^L g_s(z)^2\,\dd z\,\dd s<\infty$, and the statements are standard
+\cite[Chapter~II, Section~3]{IW89}; the last one is Doob's inequality.
+\end{proof}
+
+The point of the lemma is that $M$ need not be compensated for what the window $\cG$ ignores.
+The process $Y$ of \eqref{eq:Y} has jumps when atoms enter the window; these are innovations
+for $\cG$ but not for $\cF$, and they do not appear in \eqref{eq:M}.
+
+\subsection{Reading the integrand}
+If an arrival of level $z$ is rejected, the value of continuing with $\chi$ rises from $Y$ to
+$Y+p(z)$. Call
+\[
+d_\tau(z)=1+N_{\tau-}(z)+z-Y_{\tau-}-p(z)
+\]
+the \emph{margin}: the cost of accepting minus the cost of rejecting and then following
+$\chi$. With $\Psi:=Y-M$, the definition \eqref{eq:g} gives for a near arrival $i$
+\begin{equation}\label{eq:cand}
+Z_i-M_{\tau_i}=\begin{cases}\Psi_{\tau_i-}-c_{\tau_i}, & z_i<\theta_{\tau_i},\\
+\Psi_{\tau_i-}+d_{\tau_i}(z_i), & z_i\ge\theta_{\tau_i}.\end{cases}
+\end{equation}
+We take the threshold of the one-step improvement of $\chi$ with offset $\delta$,
+\begin{equation}\label{eq:theta}
+\theta_\tau=\inf\{z\in[0,\kappa]: d_\tau(z)\ge-\delta_\tau\}\wedge\kappa ,
+\end{equation}
+so that the atoms below $\theta$ are those whose acceptance beats continuation with $\chi$ by
+more than $\delta$. With $c=\delta$ the jump \eqref{eq:g} is then $\min\{Z-Y+c,\ p(z)\}$ on
+$[0,\kappa]$. This is the jump of the Snell envelope of the costs, $\min\{Z-V(\mathbf c),\
+V(\mathbf c\cup z)-V(\mathbf c)\}$, when the unknown value function $V(\mathbf c)$ of the
+configuration $\mathbf c$ is replaced by $Y(\mathbf c)-c$: the martingale part of the Snell
+envelope is the optimal dual martingale \cite{Rogers02,HK04}. The martingale of the value
+process of $\chi$ itself has the jump $Z-Y$ for $z\le2$ and $p(z)$ for $z>2$, which is not the
+smaller of the two when $d>0$ on $[0,2]$ or $d<0$ above $2$. In an earlier computation of ours
+($600\,000$ paths, horizon $7$, no terminal bound) the latter gave $2.2944$ with a standard
+deviation of $0.20$ per path, against $2.3061$ and $0.046$ for the former with $c=0.06$: the
+improved integrand raises the expectation and divides the variance by about twenty.
+
+\subsection{Exact compensator}
+Between two consecutive \emph{events} (near arrivals, entering times, times at which a near
+atom crosses level $2$, and the refresh times below) the near field evolves deterministically:
+levels are multiplied by $e^{-u}$ after a time $u$, and $Y$ is an explicit combination of
+$1,e^{-u},e^{2u},e^{u}$ (Appendix~\ref{app:formulas}). At each event time $\sigma$ the
+threshold is reset to the exact root \eqref{eq:theta} and then follows one of four laws:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item[PIN] if the margin jumps across $-\delta$ at an atom, $\theta$ follows that atom:
+$\theta(u)=\theta_\sigma e^{-u}$;
+\item[TRK] if the root lies strictly between two atoms and below $2$, with $k$ atoms below it,
+$\theta(u)=\tfrac34\,(Y(u)-k-\delta)$, which is the exact root as long as no atom reaches it;
+\item[DRF] if it lies between two atoms and above $2$, $\theta(u)=\theta_\sigma+vu$, where $v$
+is the velocity of the root at $\sigma$;
+\item[FRZ] in the remaining, degenerate cases $\theta$ is constant.
+\end{itemize}
+A refresh time is scheduled, from the state at $\sigma$, no later than the moment when the law
+stops tracking the root: an atom reaches $\theta$, $\theta$ reaches $2$ or $\kappa$, the
+pinning ends, or, for DRF, a time $u=\bigl(2\varepsilon/(Q+\tfrac14Y'(\sigma)^2)\bigr)^{1/2}$
+has passed, where $\varepsilon=5\times10^{-3}$ and $Q=|\alpha_1|+4\alpha_2+\alpha_3$ bounds
+$|Y''(\sigma)|$; this keeps the error of the linear law of order $\varepsilon$, and since
+$v=Y'(\sigma)/(1+\tfrac{8}{3}\theta_\sigma^{-3})\le Y'(\sigma)$ it gives
+$vu\le\sqrt{8\varepsilon}$. The shift $c$ and the offset
+$\delta$ are constant between events. In each case $\int\gamma_s\,\dd s$ over the interval is
+elementary; the four expressions are in Appendix~\ref{app:formulas}. Thus \eqref{eq:M} is
+computed exactly, up to rounding. The choices above affect only the quality of the bounds:
+Lemma~\ref{lem:mart} holds for every predictable $\theta$, $c$.
+
+\subsection{The shift}
+A constant shift $c=\delta$ already works well. A mild dependence on the state is slightly
+better (Section~\ref{sec:results}). Let $\theta^0$ be the root \eqref{eq:theta} at an event
+time, $\gamma^0$ the value of $\gamma$ there for $c=0$, and $\dot Y$ the derivative of $Y$
+between events. We set
+\begin{equation}\label{eq:xi}
+\xi=\frac{\bigl(-\dot Y-4(e^{\tau}-1)/(3L)-\gamma^0\bigr)^+}{\theta^0},\qquad
+c=\min\{c_0+c_1\xi,\ c_{\max}\}.
+\end{equation}
+The numerator is minus the mean rate of change of $\Psi=Y-M$ when $c=0$ (the middle term is
+the mean effect of entering atoms): the rate at which the improved rule gains on $\chi$ in the
+present state. Dividing by $\theta^0$, the rate at which acceptable atoms arrive, gives a
+first-order estimate of the improvement still to come.
+
+\section{The upper score}\label{sec:upper}
+
+Fix $\Tmax<\infty$. Let $\rho$ be the first near arrival with $z_i<\theta_{\tau_i}$, and let
+the rule $\pi$ select that atom if $\rho\le\Tmax$ and follow $\chi_{\Tmax}$ otherwise. Define
+\[
+S^+=\begin{cases}Z_\rho-M_\rho=\Psi_{\rho-}-c_\rho, & \rho\le\Tmax,\\
+Y_{\Tmax}-M_{\Tmax}, & \rho>\Tmax.\end{cases}
+\]
+\begin{proposition}\label{prop:upper}
+$\E S^+=\E R_\pi\ge V$, and $S^+$ is square integrable.
+\end{proposition}
+\begin{proof}
+On $\{\rho\le\Tmax\}$, $\E[R_\pi\mid\cF_\rho]=Z_\rho$ by \eqref{eq:cost}. On
+$\{\rho>\Tmax\}$, which belongs to $\cG_{\Tmax}$ because $\theta$ is $\cG$-predictable,
+$\E[R_\pi\mid\cG_{\Tmax}]=Y_{\Tmax}$ by Lemma~\ref{lem:chi}. Hence
+$\E R_\pi=\E[Z_\rho\ind_{\{\rho\le\Tmax\}}+Y_{\Tmax}\ind_{\{\rho>\Tmax\}}]
+=\E S^++\E M_{\rho\wedge\Tmax}$, and the last term vanishes by optional stopping at the bounded
+time $\rho\wedge\Tmax$ (Lemma~\ref{lem:mart}). Square integrability follows from
+$Z_\rho\le 1+n^*_{\Tmax}+\kappa$ on $\{\rho\le\Tmax\}$, $Y_{\Tmax}\le C(1+n^*_{\Tmax})$ and
+Lemma~\ref{lem:mart}.
+\end{proof}
+
+\section{The lower score}\label{sec:lower}
+
+\subsection{Duality with a stopping time and a terminal bound}
+For a stopping time $T^*$ let $V_{T^*}$ be the essential infimum of $\E[R_\rho\mid\cF_{T^*}]$
+over the rules $\rho$ with $\rho>T^*$.
+
+\begin{theorem}\label{thm:dual}
+Let $M$ be a c\`adl\`ag martingale with $M_0=0$ and $\E\sup_{\tau\le T}|M_\tau|<\infty$ for
+all $T$, let $T^*\le\Tmax$ be a stopping time, and let $\Lambda$ be $\cF_{T^*}$-measurable
+with $1\le\Lambda\le V_{T^*}$. Then
+\[
+\E\Bigl[\min\Bigl\{\inf_{i:\ \tau_i\le T^*}\bigl(Z_i-M_{\tau_i}\bigr),\ \Lambda-M_{T^*}\Bigr\}\Bigr]\le V .
+\]
+\end{theorem}
+\begin{proof}
+Call $S$ the variable in brackets; it is integrable. Let $\rho$ be a rule with
+$\E R_\rho<\infty$. As $\{\rho\le T^*\}\in\cF_\rho$, \eqref{eq:cost} gives
+$\E[R_\rho\ind_{\{\rho\le T^*\}}]=\E[Z_\rho\ind_{\{\rho\le T^*\}}]$. On $\{\rho>T^*\}$,
+$\E[R_\rho\mid\cF_{T^*}]\ge V_{T^*}\ge\Lambda$ (modify $\rho$ on the complement, which is in
+$\cF_{T^*}$, to make it a rule after $T^*$). Therefore
+\[
+\E R_\rho\ \ge\ \E\bigl[Z_\rho\ind_{\{\rho\le T^*\}}+\Lambda\ind_{\{\rho>T^*\}}\bigr]
+=\E\bigl[(Z_\rho-M_\rho)\ind_{\{\rho\le T^*\}}+(\Lambda-M_{T^*})\ind_{\{\rho>T^*\}}\bigr]
+\ \ge\ \E S ,
+\]
+where the equality is $\E M_{\rho\wedge T^*}=0$, optional stopping at a bounded time, and the
+last step holds pathwise. Taking the infimum over $\rho$ gives the claim.
+\end{proof}
+
+This is the dual bound of \cite{Rogers02,HK04} for a martingale stopped at $T^*$; only bounded
+stopping times are needed, and the tail of the problem enters through $\Lambda$ alone. Meng
+\cite{Meng26} uses the same device with $T^*$ the first time $M\ge160$, truncated at
+log-time~$5$.
+
+\subsection{A closed-form terminal bound: frozen ranks}
+\begin{lemma}\label{lem:frozen}
+Let $T^*$ be a stopping time and let $w_{(1)}\le\dots\le w_{(n)}$ be the levels at $T^*$ of an
+$\cF_{T^*}$-measurable finite set of atoms that have arrived by $T^*$. Put
+$S_m=\sum_{j\le m}w_{(j)}$, $I_n=0$,
+$I_m=\sum_{i=m}^{n-1}w_{(i+1)}^{-1}\log(S_{i+1}/S_i)$ for $1\le m<n$, and $I_0=\infty$. If
+$n=0$ let $\Lambda=1$; otherwise let $m$ be the index with $I_{m+1}<1\le I_m$ and
+\[
+\Lambda=1+m+\frac{S_{m+1}\exp\bigl(-w_{(m+1)}(1-I_{m+1})\bigr)-S_m}{w_{(m+1)}} .
+\]
+Then $V_{T^*}\ge\Lambda$.
+\end{lemma}
+\begin{proof}
+Let $t^*=1-e^{-T^*}$ and $x_{(j)}=w_{(j)}e^{T^*}$. By the strong Markov property the atoms
+arriving after $t^*$ form, given $\cF_{T^*}$, a unit Poisson process on
+$(t^*,1)\times(0,\infty)$ independent of $\cF_{T^*}$; we argue conditionally. A rule
+$\rho>T^*$ that selects $(t,x)$ has $R_\rho\ge k(x):=1+\#\{j: x_{(j)}<x\}$, and
+$R_\rho=\infty\ge n+1$ if it selects nothing. For $u\in[1,n+1]$ let
+$a(u)=\int_0^\infty(u-k(x))^+\dd x$. It is continuous and piecewise linear, with
+$a(u)=X_m+x_{(m+1)}(u-1-m)$ on $[1+m,2+m]$, $X_m=\sum_{j\le m}x_{(j)}$; in particular
+$a(1)=0<a(u)$ for $u>1$. Let $\varphi$ solve $\varphi'=a(\varphi)$ on $[t^*,1]$ with
+$\varphi(1)=n+1$; it is increasing and stays above $1$. The process
+\[
+Q_t=\sum_{i:\ t^*<t_i\le t}\bigl(\varphi(t_i)-k(x_i)\bigr)^+-\int_{t^*}^t a(\varphi(s))\,\dd s,
+\qquad t\in[t^*,1],
+\]
+is a martingale: the summand is deterministic, bounded by $n$ and vanishes for
+$x\ge x_{(n)}$. If $\rho$ selects $(t,x)$,
+\[
+k(x)\ \ge\ \varphi(t)-\bigl(\varphi(t)-k(x)\bigr)^+\ \ge\
+\varphi(t)-\sum_{i:\ t^*<t_i\le t}\bigl(\varphi(t_i)-k(x_i)\bigr)^+=\varphi(t^*)-Q_t ,
+\]
+because $\varphi(t)-\varphi(t^*)=\int_{t^*}^ta(\varphi)$; if nothing is selected,
+$n+1=\varphi(1)\ge\varphi(t^*)-Q_1$ in the same way. Optional stopping gives
+$\E[R_\rho\mid\cF_{T^*}]\ge\varphi(t^*)$. Separating variables,
+$1-t^*=\int_{\varphi(t^*)}^{n+1}\dd u/a(u)$; in level coordinates this reads
+$\int_{\varphi(t^*)}^{n+1}\dd u/\tilde a(u)=1$ with $\tilde a(u)=S_m+w_{(m+1)}(u-1-m)$ on
+$[1+m,2+m]$. Since $\int_{1+i}^{2+i}\dd u/\tilde a=w_{(i+1)}^{-1}\log(S_{i+1}/S_i)$ for
+$i\ge1$ and the integral diverges at $u=1$, $\varphi(t^*)$ is the $\Lambda$ of the statement.
+\end{proof}
+
+The relaxation keeps, of the rank of the selected atom, only its rank among the atoms of the
+list; $\Lambda$ is the value of that problem. Moving atoms of the list upwards, or dropping
+some, can only lower $\Lambda$. For a dense configuration $\Lambda$ falls short of $Y$ by an
+amount of order one, which is harmless as soon as $\Psi=Y-M$ has moved away from the running
+minimum of the candidates.
+
+\subsection{Arrivals outside the window}
+\begin{lemma}\label{lem:far}
+On an interval $(\sigma,\sigma')$ between two events, every arrival $i$ with $z_i>L$ satisfies
+\[
+Z_i-M_{\tau_i}\ \ge\ 1+n_\sigma+L-M_\sigma-\bar\theta\,(\bar Y-1-c)^+(\sigma'-\sigma),
+\]
+where $n_\sigma$ is the number of near atoms on the interval and $\bar\theta$, $\bar Y$ are
+the suprema of $\theta$ and $Y$ on it.
+\end{lemma}
+\begin{proof}
+All near atoms lie below $z_i$, so $Z_i\ge1+n_\sigma+L$; $M$ does not jump at $\tau_i$, and
+between events $\dd M/\dd\tau=-\gamma\le\theta(Y-1-c)^+$ because all the terms of $\gamma$
+other than $\theta(1+c-Y)$ are nonnegative (Appendix~\ref{app:formulas}).
+\end{proof}
+
+\subsection{The score}
+Let $m_\tau$ be the running minimum of the candidates \eqref{eq:cand} of the near arrivals up
+to $\tau$ and of the bounds of Lemma~\ref{lem:far} for the intervals up to $\tau$. Let
+$\Lambda^{\mathrm{near}}_\tau$ be the bound of Lemma~\ref{lem:frozen} for the near atoms at
+$\tau$. Let $T^*$ be the first near-arrival time $\tau\ge\rho$ at which a test is made and
+$\Lambda^{\mathrm{near}}_\tau-M_\tau\ge m_\tau$, or $\Tmax$ if there is none (tests are made
+at arrivals according to a fixed protocol depending only on the past). Define
+\[
+S^-=\begin{cases}m_{T^*}, & T^*<\Tmax,\\
+\min\{m_{\Tmax},\ \Lambda^{\mathrm{ext}}-M_{\Tmax}\}, & T^*=\Tmax,\end{cases}
+\]
+where $\Lambda^{\mathrm{ext}}$ is the bound of Lemma~\ref{lem:frozen} for the near atoms at
+$\Tmax$ together with the other atoms of level at most $L_{\mathrm{ext}}$, the latter grouped
+in geometric bins and moved to the upper edge of their bin. By Lemma~\ref{lem:law}(d) these
+other atoms are simulated at $\Tmax$ as independent Poisson counts.
+
+\begin{corollary}\label{cor:lower}
+$\E S^-\le V$, $S^-$ is square integrable, and $S^-\le S^+$ on $\{\rho\le T^*\}$.
+\end{corollary}
+\begin{proof}
+$T^*$ is a stopping time, the terminal bounds are valid by Lemma~\ref{lem:frozen} and the
+remark after it, and $S^-$ is not larger than the variable of Theorem~\ref{thm:dual} by
+Lemma~\ref{lem:far}. On $\{\rho\le T^*\}$ the value $S^+$ is one of the candidates.
+\end{proof}
+
+\section{Implementation and verification}\label{sec:impl}
+
+The program is about 520 lines of C in double precision (610 with the caps of
+Section~\ref{sec:bounded}; with the caps switched off the two versions give identical
+output). A path is a sequence of events; at
+each one the state is updated and the threshold recomputed by a binary search over the sorted
+near atoms. Path number $i$ of a run uses its own stream of the generator
+xoshiro256\texttt{++}, seeded from the pair (seed, $i$); variants run on the same seed
+therefore see the same atoms, which makes paired comparisons possible. A path needs about
+$\evPath$ events and $\usPath$ microseconds on one core of the machine used.
+
+By Lemma~\ref{lem:law} the simulated near field has exactly the law of the model. The
+following checks were made.
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item \emph{Independent recomputation.} For $270$ paths in six configurations (about
+$17\,000$ inter-event intervals; forced stops at a short horizon included) the program wrote
+its events to a file, and a separate script recomputed everything from the atoms alone: the
+compensator of each interval by Gauss--Legendre quadrature of its definition \eqref{eq:M},
+the thresholds as roots found by brute force, ranks, jumps, candidates, the bound of
+Lemma~\ref{lem:frozen} by numerical integration of the differential equation in its proof,
+and the two scores. The largest discrepancies were $2\times10^{-15}$ for the compensator
+increments and below $10^{-12}$ for all other quantities, except the feature $\xi$ of
+\eqref{eq:xi}, checked to $3\times10^{-5}$ with a numerical derivative.
+\item \emph{Martingale property.} Without early stopping, the sample means of $M_T$ on
+$4\times10^6$ paths are \Mfixed. With early stopping, $\E M_{T^*}=0$ by optional stopping;
+the sample mean in the final run is $\Mstop\pm\seMstop$.
+\item \emph{Consistency.} With $c=\delta=0.06$ the program gives $2.306135\pm0.000029$ and
+$2.306612\pm0.000029$ (pilot run below); our earlier program, which used a two-point
+quadrature for the compensator and a fixed horizon without terminal bound, had given
+$2.30615\pm0.00006$ and $2.30658\pm0.00005$.
+\item \emph{Version with caps} (Section~\ref{sec:bounded}). The recomputation script was
+extended and run on $294$ further paths: with small caps and tight guards, so that every kind
+of forced stop and both guards act often (73 forced stops, about 2900 guard events), and on
+four paths that reach the cap $C=1000$ of the final run (about $14\,000$ intervals each;
+$4\times10^8$ far atoms in $10\,602$ groups at the stop). Besides the quantities above it
+recomputes $\Lambda^{\mathrm{ext}}$ from its integral definition with the grouped far atoms,
+and it checks the stopping rule (no cap passed at an earlier event; the reason of each forced
+stop), the guard inequalities \eqref{eq:guardM}--\eqref{eq:guardP}, the two inequalities on
+$\gamma$ and the bound on $G$ used in the proof of Proposition~\ref{prop:bounded} at points
+inside every interval, and the sure bounds. The largest discrepancies were $7\times10^{-15}$
+for the compensator increments and $5\times10^{-12}$ elsewhere (for $M$ near $1000$); no
+check failed. The program itself counts every departure from what that proof uses (an arrival
+below the threshold whose rank exceeds $k$, a jump above $\tfrac32$, a guard step that fails
+after rounding, a score outside its sure bound). The count was zero in every run, including
+one of $2\times10^5$ paths with caps so tight that $104\,051$ paths were stopped by force and
+$6.8\times10^6$ guard events occurred.
+\end{itemize}
+
+\section{Results}\label{sec:results}
+
+\paragraph{Parameters.} $L=20$, $\kappa=8$, $\Tmax=7$, $L_{\mathrm{ext}}=400L$ with bins of
+ratio $1.002$. The shift and the offset were chosen on a pilot seed, with $2\times10^6$ paired
+paths per variant (Table~\ref{tab:pilot}); the final run uses another seed, and its plan
+(seed, sample size, parameters, quantities to report) was written to a file before it started.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llccc}
+\toprule
+shift $c$ & offset $\delta$ & mean of $S^-$ & mean of $S^+$ & difference\\
+\midrule
+$0.03$ & $0.03$ & $2.305964$ & $2.306777$ & $0.000813$\\
+$0.045$ & $0.045$ & $2.306084$ & $2.306662$ & $0.000578$\\
+$0.06$ & $0.06$ & $2.306135$ & $2.306612$ & $0.000477$\\
+$0.075$ & $0.075$ & $2.306118$ & $2.306626$ & $0.000509$\\
+$0.045+0.3\,\xi$ & $0.06$ & $2.306194$ & $2.306614$ & $0.000420$\\
+$0.03+0.6\,\xi$ & $0.06$ & $2.306113$ & $2.306616$ & $0.000503$\\
+\bottomrule
+\end{tabular}
+\caption{Pilot runs, $2\times10^6$ paths each on the same seed. Standard errors of the means
+are about $3\times10^{-5}$; differences between rows are known to about $10^{-5}$, and the
+last column to $6\times10^{-6}$ or better. Relative to the third row, the fifth raises the
+mean of $S^-$ by $(5.8\pm1.1)\times10^{-5}$.}
+\label{tab:pilot}
+\end{table}
+
+\paragraph{Final run.} $\Nfinal$ paths, $c=0.045+0.3\,\xi$ (capped at $0.5$), $\delta=0.06$.
+Table~\ref{tab:final} gives the sample means $m^\pm$, the standard deviations per path and
+the standard errors $s^\pm/\sqrt n$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\toprule
+ & mean & standard deviation & standard error\\
+\midrule
+lower score $S^-$ & $\mLo$ & $\sdLo$ & $\seLo$\\
+upper score $S^+$ & $\mUp$ & $\sdUp$ & $\seUp$\\
+difference $S^+-S^-$ & $\gap$ & $\sdGap$ & $\seGap$\\
+\bottomrule
+\end{tabular}
+\caption{Final run, $\Nfinal$ paths.}
+\label{tab:final}
+\end{table}
+
+\paragraph{Confidence statements.} The paths are independent and identically distributed, and
+the scores are square integrable but not bounded. By the central limit theorem
+$m^--z_\alpha s^-/\sqrt n$ is an asymptotic lower confidence bound of level $1-\alpha$ for
+$\E S^-\le V$, and $m^++z_\alpha s^+/\sqrt n$ an upper one for $\E S^+\ge V$; together they
+hold with asymptotic probability at least $1-2\alpha$. This gives
+\[
+\LoNF\ \le\ V\ \le\ \UpNF\quad(95\%),\qquad
+\LoNN\ \le\ V\ \le\ \UpNN\quad(99.98\%),
+\]
+with $z=1.960$ and $z=3.719$ respectively; the widths are $\widthNF$ and $\widthNN$. The
+standard errors computed from the $\nBatch$ batch means of $10^5$ paths are $\seBLo$ and
+$\seBUp$, in agreement with Table~\ref{tab:final}; the batch means show no departure from
+normality (Shapiro--Wilk $p=0.95$ and $0.98$) and no serial correlation (lag-one
+coefficients $0.05$ and $0.07$). The run took $\runSec$ seconds on two cores.
+
+\paragraph{Diagnostics.} The mean stopping log-times are $\meanRho$ for the rule and
+$\meanT$ for $T^*$. Of the $\Nfinal$ paths, $\nForced$ reached $\Tmax$; there the terminal
+bound lowered the score by $\lossForced$ on average over all paths, and for $\nFallback$ of
+them the rule had not selected. The bound of Lemma~\ref{lem:far} was never the minimum. The
+observed ranges are $[\minLo,\maxLo]$ for $S^-$ and $[\minUp,\maxUp]$ for $S^+$; all but
+$0.18\%$ of the values of either score lie in $[2.0,\,2.45]$. In a pilot
+run with $\Tmax=9$ no path reached the horizon and the mean of $S^-$ rose by
+$(5\pm2)\times10^{-6}$.
+
+\section{Bounded scores and confidence bounds without a limit theorem}\label{sec:bounded}
+
+The interval of Section~\ref{sec:results} rests on the normal approximation. A confidence
+bound that holds for the sample size at hand needs a score that is bounded on the side that
+matters: below for $S^-$, above for $S^+$. The scores of Sections~\ref{sec:upper}
+and~\ref{sec:lower} are not. On a path on which nothing acceptable arrives for a long time,
+$Y$ and $M$ grow like $e^{\tau}$ while $\Psi=Y-M$ stays of order one; in the run of
+Section~\ref{sec:results}, $M$ exceeded $160$ on a fraction $\pMa$ of the paths and $640$ on
+$\pMb$. As in \cite{Meng26} we stop such paths, and we add what is needed for bounds that
+hold surely.
+
+\subsection{Caps and guards}\label{sec:caps}
+Fix $C>0$ and $B>\tfrac73$, and assume $c_{\max}\le\tfrac12$. The \emph{forced stop}
+$\sigma_{\mathrm f}$ is the first event time $\sigma$ at which
+\[
+\sigma=\Tmax\qquad\text{or}\qquad M_\sigma\ge C\qquad\text{or}\qquad
+\bigl(\rho>\sigma\ \text{ and }\ \Psi_\sigma\ge B\bigr).
+\]
+The rule $\pi$ now selects at $\rho$ if $\rho\le\sigma_{\mathrm f}$ and follows
+$\chi_{\sigma_{\mathrm f}}$ otherwise, and $T^*$ is the earlier of $\sigma_{\mathrm f}$ and
+the first passed test of Section~\ref{sec:lower}:
+\[
+S^+=\begin{cases}\Psi_{\rho-}-c_\rho,&\rho\le\sigma_{\mathrm f},\\
+\Psi_{\sigma_{\mathrm f}},&\rho>\sigma_{\mathrm f},\end{cases}
+\qquad
+S^-=\begin{cases}m_{T^*},&\text{a test is passed at }T^*,\\
+\min\{m_{\sigma_{\mathrm f}},\ \Lambda^{\mathrm{ext}}-M_{\sigma_{\mathrm f}}\},&\text{otherwise},\end{cases}
+\]
+with $\Lambda^{\mathrm{ext}}$ computed at $\sigma_{\mathrm f}$ as in
+Section~\ref{sec:lower}.
+
+Between events $M$ and $\Psi$ move continuously, so the caps alone do not bound them. Two
+\emph{guards} are therefore added to the refresh times of Section~\ref{sec:mart}. Let
+$\sigma$ be an event time that is not a forced stop, $Y(u)$ the value of $Y$ a time $u$ later
+if no event occurs, and $\bar\theta(u)$ the supremum over $[0,u]$ of the threshold law set at
+$\sigma$. The next event is scheduled no later than $\sigma+u_{\mathrm g}$, where
+$u_{\mathrm g}$ is the largest $u$ for which
+\begin{align}
+\bar\theta(u)\,\bigl(Y(u)-1-c\bigr)\,u&\le C+1-M_\sigma,\label{eq:guardM}\\
+Y(u)-Y(0)+u\,\bigl(\tfrac12\bar\theta(u)^2+k\,\bar\theta(u)+2\bigr)&\le B+1-\Psi_\sigma
+\quad\text{if }\rho>\sigma,\label{eq:guardP}
+\end{align}
+$k$ being the number of near atoms below the threshold. The right-hand sides are at least
+$1$, and the guards act very rarely (Section~\ref{sec:runB}).
+
+\begin{proposition}\label{prop:bounded}
+With the caps and guards, $\E S^-\le V\le\E S^+$, and surely
+\[
+S^-\ \ge\ -\bigl(C+\tfrac32\bigr),\qquad S^+\ \le\ B+1+\frac{4}{3L^2}.
+\]
+\end{proposition}
+\begin{proof}
+\emph{Expectations.} The guards only add refresh times, so $\theta$ and $c$ remain
+predictable and Lemma~\ref{lem:mart} holds. Both $\sigma_{\mathrm f}$ and $T^*$ are stopping
+times of $(\cG_\tau)$ bounded by $\Tmax$. By Lemma~\ref{lem:law}(e) the atoms beyond the
+window that enter $\Lambda^{\mathrm{ext}}$ have, given $\cG_{\sigma_{\mathrm f}}$, the law
+with which they are simulated, and
+$\E[R_{\chi_{\sigma_{\mathrm f}}}\mid\cG_{\sigma_{\mathrm f}}]=Y_{\sigma_{\mathrm f}}$ by
+Lemma~\ref{lem:chi}. The proofs of Proposition~\ref{prop:upper} and
+Corollary~\ref{cor:lower} then apply with $\sigma_{\mathrm f}$ in place of $\Tmax$.
+
+\emph{Between events.} By Appendix~\ref{app:formulas},
+$\gamma=\theta(1+c-Y)+\tfrac12\theta^2+(k\theta-e^{-u}W)+\bar P(\theta)$ with
+$0\le k\theta-e^{-u}W\le k\theta$, $0\le\bar P\le2$, and $1+c-Y<0$ because $Y\ge\tfrac73$.
+Hence $-\gamma\le\theta\,(Y-1-c)$ and $\gamma\le\tfrac12\theta^2+k\theta+2$. Between events
+$M'=-\gamma$ and $\Psi'=Y'+\gamma$, and $Y$ is nondecreasing. So \eqref{eq:guardM} gives
+$M\le C+1$ on every interval that starts at an event with $M<C$, and \eqref{eq:guardP} gives
+$\Psi\le B+1$ on every interval that starts with $\Psi<B$ before $\rho$. Consequently
+$M_{\tau-}\le C+1$ for $\tau\le\sigma_{\mathrm f}$ and $\Psi_{\tau-}\le B+1$ for
+$\tau\le\rho\wedge\sigma_{\mathrm f}$.
+
+\emph{Jumps.} $M$ jumps at near arrivals only: by $p(z)\le1$ if $z\ge\theta$, and by
+\eqref{eq:g} if $z<\theta$, which is at most $G:=1+k+\theta-Y+c$. In each of the four laws
+$G\le1+c_{\max}$. For TRK, $G=1-\theta/3-\delta+c$ identically. For PIN, the margin just
+below the pinned atom is below $-\delta$ when the law is set and decreases afterwards, so
+$G<p(\theta)-\delta+c$. For FRZ, $G\le p(\theta)-\delta+c$ when the law is set, and $G$
+decreases because $\theta$ is constant and $Y$ increases. For DRF,
+$G=p(\theta_\sigma)-\delta+c\le\tfrac13+c$ when the law is set and $G$ grows by at most
+$vu\le\sqrt{8\varepsilon}=0.2$, by the refresh rule of Section~\ref{sec:mart}. Thus the jumps
+of $M$ are at most $\tfrac32$.
+
+\emph{Lower score.} For a near arrival at $\tau_i\le T^*$ with $z_i\ge\theta$,
+$Z_i-M_{\tau_i}\ge1-M_{\tau_i-}-1\ge-(C+1)$; with $z_i<\theta$, \eqref{eq:cand} gives
+$Z_i-M_{\tau_i}=\Psi_{\tau_i-}-c\ge\tfrac73-M_{\tau_i-}-\tfrac12>-(C+1)$. The bound of
+Lemma~\ref{lem:far} for an interval starting at $\sigma$ is at least
+$1+n_\sigma+L-M_\sigma-(C+1-M_\sigma)>-C$, by \eqref{eq:guardM}. Finally $\Lambda\ge1$ and
+$M_{T^*}\le C+1+\tfrac32$.
+
+\emph{Upper score.} If $\rho\le\sigma_{\mathrm f}$ then $S^+=\Psi_{\rho-}-c_\rho\le B+1$.
+Otherwise $S^+=\Psi_{\sigma_{\mathrm f}}$, and at $\sigma_{\mathrm f}$ the process $\Psi$
+either does not jump (a near arrival with $z\ge\theta$ adds $p(z)$ to both $Y$ and $M$) or
+jumps by $p(L)=4/(3L^2)$ (an atom enters the window).
+\end{proof}
+
+\subsection{Confidence bounds by betting}\label{sec:betting}
+\begin{proposition}\label{prop:betting}
+Let $X_1,\dots,X_n$ be independent copies of a variable $X$ with $X\ge a$ surely and
+$\mu=\E X\le\bar\mu$. Let $0<\lambda\le1/(\bar\mu-a)$ and
+$K(m)=\prod_{i\le n}\bigl(1+\lambda(X_i-m)\bigr)$. Then
+$\ell=\sup\{m\le\bar\mu: K(m)\ge1/\alpha\}$ satisfies $\PP(\ell>\mu)\le\alpha$. Likewise, if
+$X\le b$ surely, $\mu\ge\underline\mu$, $0<\lambda\le1/(b-\underline\mu)$ and
+$K^+(m)=\prod_{i\le n}\bigl(1-\lambda(X_i-m)\bigr)$, then
+$u=\inf\{m\ge\underline\mu: K^+(m)\ge1/\alpha\}$ satisfies $\PP(u<\mu)\le\alpha$.
+\end{proposition}
+\begin{proof}
+For $m\le\bar\mu$ each factor of $K(m)$ is at least $1+\lambda(a-\bar\mu)\ge0$ and
+nonincreasing in $m$, so $K$ is continuous and nonincreasing on $(-\infty,\bar\mu]$, and
+$\ell>\mu$ implies $K(\mu)\ge1/\alpha$. The factors of $K(\mu)$ are independent, nonnegative
+and of mean $1$, so $\E K(\mu)=1$, and Markov's inequality gives the first claim. The second
+is the first for $-X$.
+\end{proof}
+
+This is the simplest instance of the betting confidence sets of \cite{WSR24}: one bet
+$\lambda$ fixed in advance, and a fixed sample size. No limit theorem is involved. The price
+is the role of the sure bound: when the best bet
+$\lambda^*=s^{-1}\sqrt{2\log(1/\alpha)/n}$ ($s$ the standard deviation of $X$) is admissible,
+$\ell$ lies below the sample mean by about $s\sqrt{2\log(1/\alpha)/n}$; when it is not and
+$\lambda=1/(\bar\mu-a)$, by about $(\bar\mu-a)\log(1/\alpha)/n+s^2/(2(\bar\mu-a))$.
+
+We apply the proposition to $S^-$ with $a=-(C+\tfrac32)$ and $\bar\mu=\tfrac73$ (indeed
+$\E S^-\le V\le\E R_{\chi_0}=\tfrac73$), and to $S^+$ with $b=B+1+4/(3L^2)$ and
+$\underline\mu=1$. With probability at least $1-2\alpha$,
+\[
+\ell\ \le\ \E S^-\ \le\ V\ \le\ \E S^+\ \le\ u .
+\]
+The program accumulates $A_0=\sum_i\log(1+\lambda(S^-_i-m_0))$ and
+$A_1=\sum_i(1+\lambda(S^-_i-m_0))^{-1}$ for a bet $\lambda$ and a reference point $m_0$ fixed
+before the run. As $\log K$ is concave with derivative $-\lambda A_1$ at $m_0$ and second
+derivative at least $-\lambda^2n/(1+\lambda(S_{\min}-m'))^2$ between $m$ and $m_0$ ($m'$ the
+larger of the two, $S_{\min}$ the smallest score of the sample),
+\[
+\log K(m)\ \ge\ A_0-\lambda A_1(m-m_0)-\frac{\lambda^2n\,(m-m_0)^2}{2\,(1+\lambda(S_{\min}-m'))^2},
+\]
+and $\ell$ is taken as the largest $m$ on a grid of step $10^{-7}$ for which the right-hand
+side reaches $\log(1/\alpha)$; $u$ is obtained in the same way. This last computation is done
+in rational arithmetic from the sums written by the program.
+
+\subsection{Choice of the caps}\label{sec:pilotB}
+The cap $B$ is harmless: on $4\times10^6$ pilot paths $\Psi$ never exceeded $3.41$ before
+the rule selected, so $B=5$ does not act. The cap $C$ costs something on the lower side. A
+path that reaches $M\ge C$ is closed with $\Lambda^{\mathrm{ext}}$, which in such dense
+states falls short of $Y$ by about $1.45$: the relaxation ignores the atoms that arrive
+after the stop and end up below the selected one, about $1+\tfrac13$ on average for $\chi$.
+The path loses whenever $\Psi$ is not that far above the running minimum. On the pilot
+paths this happened for half of the forced stops at which the rule had already selected
+(mean loss $0.4$) and for all those at which it had not (a fifth of the forced stops, mean
+loss $2.3$). Against this, Proposition~\ref{prop:betting} charges about
+$(C+4)\log(1/\alpha)/n$. Table~\ref{tab:caps} gives both terms for the sample size planned
+for the final run.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rcccc}
+\toprule
+$C$ & forced stops & decrease of the & margin of Prop.~\ref{prop:betting} & sum\\
+ & per $10^6$ paths & mean of $S^-$ & at $n=4\times10^8$ & \\
+\midrule
+$160$ & $722$ & $375\pm9$ & $7.5$ & $383$\\
+$320$ & $225$ & $105\pm5$ & $9.4$ & $114$\\
+$640$ & $66$ & $28.0\pm2.8$ & $15.8$ & $43.8$\\
+$960$ & $31$ & $11.4\pm2.0$ & $22.8$ & $34.3$\\
+$1280$ & $18$ & $5.9\pm1.4$ & $30.0$ & $35.9$\\
+$1920$ & $9$ & $0.4\pm0.8$ & $44.6$ & $45.0$\\
+\bottomrule
+\end{tabular}
+\caption{Pilot runs for the cap $C$ ($B=5$): $4\times10^6$ paths per row, the same paths in
+every row and in a run without caps, to which the third column compares. Columns 3 to 5 in
+units of $10^{-6}$; $\alpha=10^{-4}$. Without caps, $7$ paths per $10^6$ reach $\Tmax=7$.}
+\label{tab:caps}
+\end{table}
+
+\noindent We took $C=1000$ and $B=5$. The upper side is hardly affected: at $C=960$ the mean
+of $S^+$ rises by $(0.5\pm0.3)\times10^{-6}$, the cost of switching to $\chi$ on the few
+paths stopped before the rule has selected. For the far atoms of $\Lambda^{\mathrm{ext}}$ we
+now take $L_{\mathrm{ext}}=40\,000\,L$ with bins of ratio $1.001$; with the values of
+Section~\ref{sec:results} the decrease at $C=640$ is $34.5$ instead of $28.0$.
+
+\subsection{Run B}\label{sec:runB}
+Parameters as in Section~\ref{sec:results}, with $C=\bC$, $B=\bB$, and the bets
+$\lambda^-=1/1004$ (essentially the largest admissible one) and $\lambda^+=0.0062$ (the best
+bet $\lambda^*$ for the planned sample size and the pilot standard deviation);
+$\alpha=10^{-4}$ on each side. The seed, the sample size $n=\bN$, the caps, the bets, the
+reference points $m_0$ and the quantities to report were written to a file before the run,
+and the bounds were computed only after its end.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\toprule
+ & mean & standard deviation & standard error\\
+\midrule
+lower score $S^-$ & $\bmLo$ & $\bsdLo$ & $\bseLo$\\
+upper score $S^+$ & $\bmUp$ & $\bsdUp$ & $\bseUp$\\
+difference $S^+-S^-$ & $\bgap$ & $\bsdGap$ & $\bseGap$\\
+\bottomrule
+\end{tabular}
+\caption{Run B: $\bN$ paths with the caps $C=\bC$ and $B=\bB$.}
+\label{tab:runB}
+\end{table}
+
+\paragraph{Confidence bounds.} Propositions~\ref{prop:bounded} and~\ref{prop:betting} give
+\[
+\bLoCertx\ \le\ V\ \le\ \bUpCertx
+\]
+with probability at least $99.98\%$; the width is $\bwidthCertx$. Rounded outwards to six
+decimals the interval is $[\bLoCert,\,\bUpCert]$. The lower bound lies $\bpenLo$ below the
+sample mean of $S^-$, and the upper bound $\bpenUp$ above that of $S^+$. For comparison, the
+normal approximation at the same level would give $[\bLoNN,\,\bUpNN]$ for this run.
+
+\paragraph{Diagnostics.} \bnForced{} paths were stopped by force, all of them at $M\ge C$
+(none at $\Psi\ge B$, none at $\Tmax$); on \bnFallback{} of them the rule had not selected.
+The guards shortened \bnGuard{} inter-event intervals. The program counted \bnViol{}
+departures
+from what the proof of Proposition~\ref{prop:bounded} uses. The observed ranges are
+$[\bminLo,\bmaxLo]$ for $S^-$ and $[\bminUp,\bmaxUp]$ for $S^+$, far inside the sure bounds
+$-1001.5$ and $6.0033$; before the rule selected, $\Psi$ never exceeded $\bmaxPsi$. The mean
+of $S^-$ is \bdLoA{} than in the run of Section~\ref{sec:results}, and that of $S^+$ \bdUpA{}
+(standard errors of these differences: about $6\times10^{-6}$); Table~\ref{tab:caps}
+predicted a decrease of about $10^{-5}$ for $S^-$ and no change for $S^+$. The run took
+\brunMin{} minutes on two cores.
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Comparison with Meng's construction.} Both constructions work in the same model,
+use the same reference rule and kernel $p$, and compensate jumps of the same form. In
+\cite{Meng26} the jump is $\min\{1+N+y-V_b,\ h_b(y)\}$ with $V_b=\tfrac73+\sum p+\Delta$, where
+the scalar $\Delta$ and the function $h_b$ come from a network with $60$ inputs; the
+configuration is frozen on steps of length $6\times10^{-4}$ to $5\times10^{-3}$ and the
+compensator is evaluated on each step. Here $\Delta=-c$ depends on at most one explicit
+feature, $h_b=p$, the threshold is followed continuously and the compensator is exact. Meng
+stops at the first time $M\ge160$ or at log-time $5$ and bounds the continuation by a
+recursion on a time grid that keeps the expected future rank; the resulting scores lie in
+$[-161,10]$ and $[-200,244]$, which is what allows confidence bounds by betting
+\cite{WSR24}, valid for every sample size. We stop when the frozen-rank bound shows that
+nothing can be gained; the scores of Sections~\ref{sec:upper} and~\ref{sec:lower} are
+unbounded, and Section~\ref{sec:bounded} adds his cap on $M$, at $C=1000$ instead of $160$,
+which is affordable because a path costs about \usPath{} microseconds.
+
+From the batch moments published with \cite{Meng26} we recomputed his sample means:
+$2.3061049$ for the lower score ($1.024\times10^7$ paths, standard deviation $0.0242$) and
+$2.3065815$ for the upper score ($4.096\times10^7$ paths, standard deviation $0.0469$); his
+exact-arithmetic checker of the published endpoints passes, and his code regenerated the first
+$16$ scores of each stream on our machine up to one unit in the last place (we did not
+regenerate more: one lower-score path of that code took about $19$~ms on one thread, against
+about \usPath{} microseconds for a path here). By the normal approximation
+his means would give $[2.306077,\,2.306609]$ at $99.98\%$; his published interval
+$[2.305939,\,2.306646]$, like ours of Section~\ref{sec:runB}, does not rely on asymptotics.
+Ours, $[\bLoCert,\,\bUpCert]$, is \bNarrower{} narrower, mainly because paths are cheap here:
+$\bN$ of them, against $1.0\times10^7$ and $4.1\times10^7$. In the run of
+Section~\ref{sec:results} our lower mean is higher than his by $\dLoMeng$ (better) and our
+upper mean higher by $\dUpMeng$ (worse); each difference has a standard error of about
+$9\times10^{-6}$. The two sets of figures confirm each other, with different integrands and
+independent programs, and taken together the sample means support
+$2.30619\lesssim V\lesssim2.30658$ up to sampling error.
+
+\paragraph{What is and is not established.} Proved, for the ideal algorithm driven by
+independent uniform variables: Lemmas~\ref{lem:law}--\ref{lem:mart},
+Proposition~\ref{prop:upper}, Theorem~\ref{thm:dual}, Lemmas~\ref{lem:frozen}
+and~\ref{lem:far}, Corollary~\ref{cor:lower} and Propositions~\ref{prop:bounded}
+and~\ref{prop:betting}; hence $\E S^-\le V\le\E S^+$, the sure bounds on the scores, and the
+level $1-2\alpha$ of the interval $[\ell,u]$ at the sample size used. These proofs are ours
+and nobody else has checked them. Not covered: (i) rounding errors (a score is a sum of a
+few hundred terms, some ten thousand on the paths that reach the cap; no error analysis was
+made, and the independent recomputation and the program's own count of departures are the
+only safeguards); (ii) the pseudo-random generator, treated as an independent source;
+(iii) errors of the program that the checks of Section~\ref{sec:impl} would not reveal. The
+parameters, the caps and the bets were selected on other seeds than those of the two final
+runs. The interval of Section~\ref{sec:results} relies in addition on the normal
+approximation. No statement here is a certified bound in the sense of \cite{GC26}.
+
+\paragraph{Where the width comes from.} Of the width $\bwidthCertx$ of the interval of
+Section~\ref{sec:runB}, $\bgap$ is the difference of the two sample means, $\bpenLo$ the
+distance from the lower mean to $\ell$, and $\bpenUp$ that from the upper mean to $u$. The
+last is what a betting bound costs at this sample size when the bet is not constrained. The
+second is larger because the bet is constrained by the sure bound $-(C+\tfrac32)$; it is
+close to $(C+4)\log(1/\alpha)/n$ and would be halved by a sample twice as large. The cap
+also lowers the mean of $S^-$ itself, by about $10^{-5}$ (Table~\ref{tab:caps}), which is
+part of the first term. Both effects would shrink with a terminal bound that falls less
+short of the continuation value, since this would allow a smaller $C$. A relaxation that
+kept, besides the frozen ranks, the expected number $(1-t)x$ of later atoms below the
+selected one would be such a bound. Its value solves a non-autonomous equation without
+closed form; replacing $1-t$ by its value at the end of each of a few time slabs keeps most
+of that term, is still a lower bound, and makes the equation autonomous on each slab with
+elementary integrals. We have not implemented it.
+
+\paragraph{Narrowing the gap.} The difference $\E S^+-\E S^-\approx\gap$ is the price of
+replacing the value function by $Y-c$. Table~\ref{tab:pilot} shows that one explicit state
+feature recovers about $6\times10^{-5}$ on the lower side and nothing on the upper side. The
+integrand \eqref{eq:g} is linear in $c$ and may be given any predictable correction with an
+elementary integral in $z$; for such a linear family the pathwise minimum in
+Theorem~\ref{thm:dual} is concave in the coefficients, so that they can be optimised on pilot
+paths. This is the natural next step. A martingale built from the value of the improved rule
+by nested simulation \cite{AB04} does not seem practical at this precision, because the noise
+of the inner estimates enters the bound at first order.
+
+\appendix
+\section{Closed forms for the compensator}\label{app:formulas}
+
+Let $\sigma$ be an event time, $u\in(0,\Delta]$ the time elapsed since $\sigma$, $w_j$ the
+levels of the near atoms at $\sigma$ and $n_{\mathrm{lo}}$ the number of those with
+$w_j\le2$. Until the next event,
+\[
+Y(u)=\alpha_0+\alpha_1e^{-u}+\alpha_2e^{2u}+\alpha_3e^{u},
+\]
+\[
+\alpha_0=\tfrac73+n_{\mathrm{lo}}-\frac{4}{3L},\quad
+\alpha_1=-\frac13\sum_{w_j\le2}w_j,\quad
+\alpha_2=\frac43\sum_{w_j>2}w_j^{-2},\quad
+\alpha_3=\frac{4e^{\sigma}}{3L}.
+\]
+Let $k$ be the number of near atoms below the threshold at $\sigma$ and $W$ the sum of their
+levels at $\sigma$; they stay below $\theta$ on the interval. With
+$\bar P(\theta)=\int_\theta^Lp$, that is, $2-\frac{4}{3L}-\theta+\frac{\theta^2}{6}$ for
+$\theta\le2$ and $\frac{4}{3\theta}-\frac{4}{3L}$ for $\theta>2$, the definition \eqref{eq:M}
+gives
+\[
+\gamma(u)=\theta\,(1+c-Y(u))+\tfrac12\theta^2+\bigl(k\theta-e^{-u}W\bigr)+\bar P(\theta),
+\qquad\theta=\theta(u).
+\]
+Write $I_q=\int_0^\Delta e^{qu}\dd u$ and $K_q=\int_0^\Delta ue^{qu}\dd u=(\Delta
+e^{q\Delta}-I_q)/q$. The increment $\Gamma=\int_0^\Delta\gamma(u)\,\dd u$ is as follows.
+
+\smallskip\noindent\textbf{PIN}, $\theta=re^{-u}$:
+\[
+\Gamma=r\bigl[(1+c-\alpha_0)I_{-1}-\alpha_1I_{-2}-\alpha_2I_1-\alpha_3I_0\bigr]
++\tfrac12r^2I_{-2}+(kr-W)I_{-1}+B,
+\]
+with $B=(2-\frac{4}{3L})I_0-rI_{-1}+\frac{r^2}{6}I_{-2}$ if the pinning atom has level at
+most $2$, and $B=\frac{4}{3r}I_1-\frac{4}{3L}I_0$ otherwise.
+
+\smallskip\noindent\textbf{TRK}, $\theta=\beta_0+\beta_1e^{-u}+\beta_2e^{2u}+\beta_3e^{u}$
+with $\beta_0=\frac34(\alpha_0-k-\delta)$ and $\beta_i=\frac34\alpha_i$: since
+$Y=\frac43\theta+k+\delta$, one has
+$\gamma=(c-\delta)\theta-\frac23\theta^2-e^{-u}W+2-\frac{4}{3L}$ and
+\[
+\Gamma=(c-\delta)\!\int\!\theta-\tfrac23\!\int\!\theta^2-WI_{-1}+\Bigl(2-\frac{4}{3L}\Bigr)\Delta,
+\qquad\int\!\theta=\beta_0I_0+\beta_1I_{-1}+\beta_2I_2+\beta_3I_1,
+\]
+\[
+\int\!\theta^2=\beta_0^2I_0+\beta_1^2I_{-2}+\beta_2^2I_4+\beta_3^2I_2
++2\bigl(\beta_0\beta_1I_{-1}+\beta_0\beta_2I_2+\beta_0\beta_3I_1+\beta_1\beta_2I_1
++\beta_1\beta_3I_0+\beta_2\beta_3I_3\bigr).
+\]
+
+\smallskip\noindent\textbf{DRF}, $\theta=r+vu>2$:
+\begin{align*}
+\Gamma={}&(1+c+k)\bigl(r\Delta+\tfrac12v\Delta^2\bigr)
+-r\bigl(\alpha_0I_0+\alpha_1I_{-1}+\alpha_2I_2+\alpha_3I_1\bigr)\\
+&-v\bigl(\tfrac12\alpha_0\Delta^2+\alpha_1K_{-1}+\alpha_2K_2+\alpha_3K_1\bigr)
++\tfrac12\bigl(r^2\Delta+rv\Delta^2+\tfrac13v^2\Delta^3\bigr)\\
+&-WI_{-1}+\frac{4}{3v}\log\Bigl(1+\frac{v\Delta}{r}\Bigr)-\frac{4}{3L}\Delta .
+\end{align*}
+
+\smallskip\noindent\textbf{FRZ}, $\theta=r$:
+\[
+\Gamma=r\bigl[(1+c-\alpha_0)I_0-\alpha_1I_{-1}-\alpha_2I_2-\alpha_3I_1\bigr]
++\bigl(\tfrac12r^2+kr+\bar P(r)\bigr)\Delta-WI_{-1}.
+\]
+
+\smallskip\noindent
+In all cases $M_{(\sigma+\Delta)-}=M_\sigma-\Gamma$, and the jump \eqref{eq:g} is added if the
+event is a near arrival.
+
+\begin{thebibliography}{99}
+
+\bibitem{AB04} L.~Andersen and M.~Broadie, Primal-dual simulation algorithm for pricing
+multidimensional American options, \emph{Management Science} 50 (2004), 1222--1234.
+\href{https://doi.org/10.1287/mnsc.1040.0258}{doi:10.1287/mnsc.1040.0258}
+
+\bibitem{AS96} D.~Assaf and E.~Samuel-Cahn, The secretary problem: minimizing the expected
+rank with i.i.d.\ random variables, \emph{Advances in Applied Probability} 28 (1996),
+828--852. \href{https://doi.org/10.2307/1428183}{doi:10.2307/1428183}
+
+\bibitem{Bruss05} F.~T.~Bruss, What is known about Robbins' problem?, \emph{Journal of
+Applied Probability} 42 (2005), 108--120.
+\href{https://doi.org/10.1239/jap/1110381374}{doi:10.1239/jap/1110381374}
+
+\bibitem{BF93} F.~T.~Bruss and T.~S.~Ferguson, Minimizing the expected rank with full
+information, \emph{Journal of Applied Probability} 30 (1993), 616--626.
+\href{https://doi.org/10.2307/3214770}{doi:10.2307/3214770}
+
+\bibitem{GC26} A.~Gnedin and M.~C.~S.~Carreira, Robbins' minimum rank problem, preprint,
+12 December 2026. \href{https://doi.org/10.48550/arXiv.2612.20230}{arXiv:2612.20230}
+
+\bibitem{HK04} M.~B.~Haugh and L.~Kogan, Pricing American options: a duality approach,
+\emph{Operations Research} 52 (2004), 258--270.
+\href{https://doi.org/10.1287/opre.1030.0070}{doi:10.1287/opre.1030.0070}
+
+\bibitem{IW89} N.~Ikeda and S.~Watanabe, \emph{Stochastic Differential Equations and
+Diffusion Processes}, 2nd ed., North-Holland/Kodansha, 1989.
+
+\bibitem{LP17} G.~Last and M.~Penrose, \emph{Lectures on the Poisson Process}, Cambridge
+University Press, 2017.
+\href{https://doi.org/10.1017/9781316104477}{doi:10.1017/9781316104477}
+
+\bibitem{Maz26} C.~Mazzella, Improving on memoryless rules in Robbins' problem, with
+simulation-based bounds on its value, preprint, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.23899928}{doi:10.5281/zenodo.23899928}
+
+\bibitem{Meng26} W.~Meng, Numerical bounds for the limiting value of Robbins' problem:
+bounded scores and nonasymptotic inference, preprint hexagon:2611.01462, version~2,
+16 December 2026. \url{https://hexagonmath.org/abs/2611.01462}
+
+\bibitem{Rogers02} L.~C.~G.~Rogers, Monte Carlo valuation of American options,
+\emph{Mathematical Finance} 12 (2002), 271--286.
+\href{https://doi.org/10.1111/1467-9965.02010}{doi:10.1111/1467-9965.02010}
+
+\bibitem{WSR24} I.~Waudby-Smith and A.~Ramdas, Estimating means of bounded random variables
+by betting, \emph{Journal of the Royal Statistical Society Series B} 86 (2024), 1--27.
+\href{https://doi.org/10.1093/jrsssb/qkad009}{doi:10.1093/jrsssb/qkad009}
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,7 @@
+README.tmpl
+.DS_Store
+__pycache__/
+src/rich
+src/slab_test
+upper/upper
+d.txt
