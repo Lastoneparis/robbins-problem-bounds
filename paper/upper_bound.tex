@@ -5,7 +5,7 @@
 \title{A computer-assisted upper bound $V<2.31294$ in Robbins' problem}\author{Hugo Moriceau\thanks{Mathematics, programs and text prepared with Claude (Anthropic). Not peer reviewed.}}\date{27 December 2026}
 \begin{document}\maketitle
 \begin{abstract}
-Let $V$ be the limiting least expected rank in Robbins' problem. We compute, without simulation, an upper bound for the expected rank of an explicit stopping rule that remembers up to eight rejected observations, by their bins only. This gives $V<2.31294$; the best proved bound we know of is $2.313633$ (Gnedin and Carreira, arXiv:2612.20230). The proof depends on a double-precision computation, whose rounding errors are estimated in Section~\ref{S:round}, not on interval arithmetic.
+Let $V$ be the limiting least expected rank in Robbins' problem. We compute, without simulation, an upper bound for the expected rank of an explicit stopping rule that remembers up to eight rejected observations, by their bins only. This gives $V<2.31294$; this is below the $2.313633$ of Gnedin and Carreira (arXiv:2612.20230), but it is not a record: sinana (Zenodo 25266731) and Boguslavskaya (hexagon:2612.07943) have $V<2.307162$ and $V<2.307045$ by computer-assisted deterministic calculations. The computation is rigorous with respect to rounding: constants are enclosed in ball arithmetic and every later operation is rounded in the safe direction (Section~\ref{S:round}).
 \end{abstract}
 \section{Setting}
 We use the planar Poisson model: atoms $(t,x)$, $0<t<1$, $x>0$, of unit intensity, observed in the order of $t$; the loss of stopping at an atom is its rank among all atoms, and $V$ is the least expected loss (Gnedin and Carreira). The \emph{level} of $(s,x)$ at time $t$ is $(1-t)x$, and $\tau=-\log(1-t)$. At time $\tau$ the levels of the past atoms, if no selection were made, form a Poisson process of density $D=e^\tau-1$. After any time the future is a copy of the model in the levels.
@@ -60,13 +60,22 @@ u(n)\le\sum_{j\le J}\frac{e^{-\lambda}\lambda^j}{j!}\,u(n^\downarrow+je_K)+\sum_
 with $\bar p_{b,K}$ the mean of $p_b$ over bin $K$; here the last term of $Y_b$ is taken with the density $D$ above $W$. At the final time $u=\min_bY_b$. Every choice of cuts gives a valid bound; the program takes those which are optimal for a prediction of $u$ at the middle of the substep.
 \section{Result}
 \begin{theorem} $V<2.31294$. \end{theorem}
-The program \texttt{upper/upper.c} implements the recursion. With $K=26$, $N=8$, $W=3.1$, $\rho=1.07$, three substeps, $25$ steps (final log-time $1.691$; $23\,535\,820$ states) and
-\[ b\in\{1.6,1.7,1.8,1.9,2,2.1,2.2,2.3,2.45,2.6,2.8\}, \]
-it returns $u(0)\le2.3129300$. A lighter run ($K=28$, $N=7$, $W=3.3$, $\rho=1.07$, two substeps; $44$ seconds) returns $2.3133299$, already below $2.313633$.
+The program \texttt{upper/upper\_ivl.c} implements the recursion with directed rounding. With $K=26$, $N=8$, $W=3.1$ (the nearest double), $1/\rho=957/1024$, three substeps, $25$ steps (final log-time $1.691$; $23\,535\,820$ states) and
+\[ b\in\{1.6,1.7,1.8,1.9,2,2.1,2.2,2.3,2.45,2.6,2.8\} \]
+(again the nearest doubles) it returns $u(0)\le2.3129299490$. A lighter run with $N=6$, $W=3$, two substeps returns $2.3138839408$.
 \subsection{Rounding}\label{S:round}
-The computation is in IEEE double precision, not in interval arithmetic; the following estimate is made by hand. All stored values are below $20$, and one evaluation of $F$ is a sum of at most $27$ products with total weight $W$, so its error is below $10^{-11}$; the differences in the means of $p_b$ over the bins have errors below $10^{-12}$. Since $\mathcal L$ and the boundary step are (sub-)Markovian, errors of the source and of the stored values are not amplified: they add up along the at most $75$ substeps and $25$ boundaries. The total is below $10^{-8}$, while the statement leaves a margin of $10^{-5}$ over the computed value. The dependence on the C library is through \texttt{exp} and \texttt{pow}, assumed accurate to a few units in the last place.
+The choice $1/\rho=957/1024$ and dyadic ends of the substeps make $v$, $1-v$ and $d$ exact numbers. The other constants (ends, widths and inverse widths of the bins, means of $p_b$ over the bins, the terms $J_b$ and the unseen part of \eqref{Y}, Poisson probabilities and their tails) are computed with the library Arb at $160$ bits and rounded outwards to doubles.
+
+After that the program uses only additions, subtractions, multiplications and divisions, in IEEE double precision with rounding towards $+\infty$; it calls no mathematical function. The cuts $x_k(n)$ and the vectors $f$, $a$, $c$ are regarded as exact given numbers, so their own errors are irrelevant. What is needed are inequalities in one direction only. With $\sigma_0\ge\sigma(0)$, $\sigma_1\ge(\sigma(d)-\sigma_0)/d$ computed upwards, the program takes
+\[
+f\ge\sigma_0+\mathcal LU,\quad 2a\ge\sigma_1+\mathcal Lf,\quad 3c_0\ge\mathcal La,\quad3\beta\ge d(\mathcal Lc_0)^+,\quad3\eta\ge dW\max\beta,
+\]
+and an upper bound of $U+d(f+d(a+d(c_0+\beta+\eta)))$. These five inequalities give $w'\ge F(r,w)$ as in the proof of Lemma~\ref{L:super}: the coefficients of $1$, $r$ and $r^2$ in $w'-\bar F(r,w)$ are nonnegative, the last one after absorbing the term in $r^3$. An upper bound of $\mathcal Lv$ is obtained from an upper bound of the remaining width $h_k-x_k$ where $v\ge0$ and from a lower bound where $v<0$. All other sums have nonnegative terms. Hence the printed number is an upper bound of $u(0)$ without any rounding assumption beyond the correctness of IEEE directed rounding, of the compiler and of Arb.
+
 \subsection{Checks}
 \begin{itemize}
+\item $200\,000$ random operations of the processor in the directed mode, compared with exact rational arithmetic, were all correctly rounded upwards. On a small case the run with all roundings downwards differs by less than $10^{-12}$.
+\item The earlier version in ordinary double precision (\texttt{upper/upper.c}, $\rho=1.07$) gives $2.3129300$ for the same sizes.
 \item A second program, written separately in Python with another time scheme (fourth-order Runge--Kutta) and numerical quadrature for \eqref{Y}, agrees: for $W=3$ and $(K,N,\rho)=(6,3,1.22)$ it gives $2.319723$ against $2.319732$, and for $(5,4,1.25)$ $2.319736$ against $2.319717$ (48 and 160 substeps; the Python values are approximations, not bounds).
 \item Simulation for $K=14$, $N=5$, $W=3.2$, $\rho=1.18$, where the recursion gives $2.316884$. The fictitious model of Lemma~\ref{L:fict} gives $2.31668\pm0.00011$ (standard error, $1.24\cdot10^8$ paths), $1.9$ standard errors below the computed bound. The real rule, with true positions and true ranks, gives $2.31570\pm0.00012$ ($10^8$ paths), below the bound, as Lemma~\ref{L:fict} requires.
 \end{itemize}

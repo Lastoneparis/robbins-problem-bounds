@@ -1,14 +1,16 @@
-# Robbins' problem: 2.249 < V < 2.31294 (computer-assisted) and 2.306449 ≤ V ≤ 2.306522 (99.98 % confidence)
+# Robbins' problem: three computations of bounds for V
+
+> **Correction, 27 December 2026.** An earlier version of this page presented these bounds as improvements on the best ones known to us. They are not records. Better deterministic bounds were already public: 2.303101 < V < 2.307162 (sinana, 16 December) and 2.303310 < V < 2.307045 (Boguslavskaya, 25–26 December), and a much narrower statistical interval (sinana). What remains here is the methods and their programs. We thank Alexander Gnedin for pointing us to this work.
 
 Robbins' problem asks for the least expected rank V that can be achieved when selecting online one of n i.i.d. uniform observations, as n → ∞. Neither the optimal rule nor V is known.
 
 This repository has three separate results.
 
-**1. Upper bound V < 2.31294, without simulation.** It is the expected rank of an explicit rule that remembers up to eight rejected observations by bins, bounded by a deterministic recursion. The best proved upper bound we know of is 2.313633 (Gnedin & Carreira). The proof relies on a double-precision computation with a hand estimate of the rounding errors, not on interval arithmetic: [paper/upper_bound.pdf](paper/upper_bound.pdf). 
+**1. Upper bound V < 2.31294, without simulation.** It is the expected rank of an explicit rule that remembers up to eight rejected observations by bins, bounded by a deterministic recursion. It is below the 2.313633 of Gnedin & Carreira, but above the later bounds in the table. The computation uses directed rounding throughout, with constants enclosed in ball arithmetic (Arb): [paper/upper_bound.pdf](paper/upper_bound.pdf).
 
 **2. Lower bound V > 2.249, without simulation, conditional on the preprint of Gnedin & Carreira.** They prove V > 2.2202 and give a sharper inequality whose value, about 2.27, they evaluate without controlling the integration errors. Here every integral of that inequality is bounded from above on cells. The inequality and the input 2.2202 are theirs; the computation is in double precision without a complete rounding analysis: [paper/lower_bound.pdf](paper/lower_bound.pdf).
 
-**3. A narrower statistical interval.** The repository gives a simulation scheme with proved inequalities E S⁻ ≤ V ≤ E S⁺ and surely bounded scores. A run of 4·10⁸ paths, with its plan fixed beforehand, gives
+**3. A statistical interval.** The repository gives a simulation scheme with proved inequalities E S⁻ ≤ V ≤ E S⁺ and surely bounded scores. A run of 4·10⁸ paths, with its plan fixed beforehand, gives
 
 **2.306449 ≤ V ≤ 2.306522, confidence at least 99.98 %, width 7.3·10⁻⁵.**
 
@@ -18,14 +20,17 @@ This repository has three separate results.
 |---|---|---|
 | 1.8502 < V < 2.3268 | proved | Assaf & Samuel-Cahn 1996; Bruss & Ferguson 1993 |
 | 2.2202 < V < 2.313633 | proved | [Gnedin & Carreira, arXiv:2612.20230](https://arxiv.org/abs/2612.20230) |
-| **V < 2.31294** | computer-assisted proof, double precision | **this repository** |
-| **V > 2.249** | computer-assisted, double precision, uses the theorems of Gnedin & Carreira | **this repository** |
+| 2.303101 < V < 2.307162 | computer-assisted, deterministic | [sinana, v1.2, 16 Dec 2026](https://doi.org/10.5281/zenodo.25266731) |
+| **2.303310 < V < 2.307045** | computer-assisted, deterministic; best we know of | [Boguslavskaya, hexagon:2612.07943 v2](https://hexagonmath.org/2612.07943v2) |
+| 2.3065087 ≤ V ≤ 2.3065099 | statistical, 99 % | sinana, as quoted by Boguslavskaya |
+| V < 2.31294 | computer-assisted, directed rounding | **this repository** |
+| V > 2.249 | computer-assisted, double precision, uses the theorems of Gnedin & Carreira | **this repository** |
 | 2.2731 ≤ V ≤ 2.3088 | statistical, 99.9 % per side | [Mazzella 2026](https://doi.org/10.5281/zenodo.23899928) |
 | 2.305939 ≤ V ≤ 2.306646 | statistical, 99.98 % | [Meng, hexagon:2611.01462 v2](https://hexagonmath.org/abs/2611.01462) |
 | 2.306163 ≤ V ≤ 2.306615 | statistical, 99.98 % | our companion draft, [companion/](companion/) |
-| **2.306449 ≤ V ≤ 2.306522** | statistical, 99.98 % | **this repository** |
+| 2.306449 ≤ V ≤ 2.306522 | statistical, 99.98 % | **this repository** |
 
-The interval is about 9.7 times narrower than Meng's and 6.2 times narrower than our own earlier one, and lies inside both.
+The interval is about 9.7 times narrower than Meng's and 6.2 times narrower than our own earlier one, and lies inside both. It is about 65 times wider than sinana's, which it contains.
 
 ## What is new in the statistical interval
 Details and proofs: [paper/robbins_enriched_martingale.pdf](paper/robbins_enriched_martingale.pdf).
@@ -37,13 +42,14 @@ Details and proofs: [paper/robbins_enriched_martingale.pdf](paper/robbins_enrich
 Meng's integrand already has the same general form, with a trained network. Points 1–3 concern the exact compensator, the fitting target and the terminal bound.
 
 ## Check the upper bound
-Written for macOS (`clang`, Grand Central Dispatch). About 45 s and 3 min on a 10-core or larger Mac:
+Written for macOS (`clang`, Grand Central Dispatch); `tables.py` needs `python-flint`. About 5 minutes and 2 GB of memory for the full run:
 ```
-clang -O3 -mcpu=native -o upper/upper upper/upper.c -lm
-./upper/upper 28 7 3.3 1.07 2 25      # V <= 2.3133299
-./upper/upper 26 8 3.1 1.07 3 25      # V <= 2.3129300
-python upper/check_upper.py 6 3 3 1.22 7 48     # second implementation, small case
+cd upper && clang -O3 -mcpu=native -frounding-math -o upper_ivl upper_ivl.c
+python tables.py 26 6 3.0 957 1024 2 25 > T && ./upper_ivl T      # light run, V <= 2.3138839407
+python tables.py 26 8 3.1 957 1024 3 25 > T && ./upper_ivl T      # V <= 2.3129299489 (0x1.280e16ac24a3fp+1)
+python check_upper.py 6 3 3 1.22 7 48                             # second implementation, small case
 ```
+`upper.c` is the earlier version in ordinary double precision.
 
 ## Check the lower bound
 ```

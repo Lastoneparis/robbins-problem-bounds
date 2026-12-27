@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Three computations of bounds for the limiting value in Robbins' problem"
+authors:
+  - family-names: Moriceau
+    given-names: Hugo
+version: "1.1.0"
+date-released: "2026-12-27"
+license: MIT
+repository-code: "https://github.com/Lastoneparis/robbins-problem-bounds"
+keywords: [Robbins' problem, optimal stopping, secretary problem, expected rank, interval arithmetic, duality]
+references:
+  - type: article
+    title: "Robbins' Minimum Rank Problem"
+    authors: [{family-names: Gnedin, given-names: Alexander}, {family-names: Carreira, given-names: Marcos Costa Santos}]
+    year: 2026
+    url: "https://arxiv.org/abs/2612.20230"
