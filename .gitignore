@@ -5,3 +5,6 @@ src/rich
 src/slab_test
 upper/upper
 d.txt
+lower/integ
+lower/klate
+lower/out/

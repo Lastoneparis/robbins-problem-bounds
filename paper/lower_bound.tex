@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}\usepackage[margin=2.7cm]{geometry}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\title{A computer-assisted lower bound $V>2.249$ in Robbins' problem}\author{Hugo Moriceau\thanks{Mathematics, programs and text prepared with Claude (Anthropic). Not peer reviewed.}}\date{27 December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Gnedin and Carreira (arXiv:2612.20230, below [GC]) prove $V>2.2202$ for the limiting least expected rank $V$ in Robbins' problem, and give an inequality with a cap whose floating-point evaluation is about $2.27$, without control of the integration errors. We bound every integral of that inequality from above by sums over cells, and obtain $V>2.249$. The inequality, the theorems behind it and the input $V\ge2.2202$ are due to [GC], whose paper is a preprint. The computation is in double precision, not in interval arithmetic.
+\end{abstract}
+\section{The inequality}
+We use the notation of [GC]: $g(y)=1-y/3$ for $y\le2$ and $4/(3y^2)$ for $y>2$; the margin at $w$ of a configuration $\beta$ is
+\[
+Z_w=w-\tfrac43-g(w)+\sum_{y\in\beta}f_w(y),\qquad f_w(y)=1_{\{y<w\}}-g(y).
+\]
+Their theorem on the two brackets states, for $L\le V$ and a cap $c\le c_L$,
+\[
+V\ge\tfrac73-\bigl(R_1^*+R_2+K_1'+K_2'+e^cD_3'\bigr)-\bigl(R_1^c+\tilde R_2+K_1^c+K_2^*+D_3\bigr).
+\]
+We take $c=0.3$, $L=2.2202$, the levels $0.8$ and $1.5$ (the upper level drops to $0.8$ at log-time $5$, resp.\ $7$), and end the main terms at log-time $5.7$, resp.\ $7.7$. We do not use the count refinement. The main terms are integrals, over the log-time $\eta$, and for $K_1',K_1^c$ also over the time $u$ and score $\zeta$ of a kept atom, of an explicit weight times
+\[
+\bar Q[\mu]=\int_0^2\E\bigl(Z_w+s_1(w)\bigr)^+dw+\int_2^\infty\E\bigl(Z_w+s_2(w)\bigr)^-dw ,
+\]
+where $\beta$ is Poisson with an explicit density $\mu$ that depends on the parameters, possibly with one added point, and $s_1$, $s_2$ are the ramps of [GC] (zero in the first bracket).
+\section{Bounds that are uniform on a cell}
+\begin{lemma}\label{L:cx}
+Let $S$, $S'$ be sums of the jumps of Poisson processes on $[-1,1]$ with intensities $\nu\le\nu'$, with $\int|x|\,\nu'(dx)<\infty$. Then $\E\phi(S-\E S)\le\E\phi(S'-\E S')$ for every convex $\phi$ for which the means exist. The same holds if $\nu'$ is obtained from $\nu$ by replacing jumps by random jumps with the same mean.
+\end{lemma}
+\begin{proof}
+In the first case $S'=S+S''$ with $S''$ independent, and Jensen's inequality for $S''-\E S''$ gives the claim. In the second case, $\E[S'\mid S\text{-process}]=S$ and $\E S'=\E S$; apply Jensen's inequality conditionally.
+\end{proof}
+Let $C$ be a cell of parameters. Suppose that $\nu_p\le\nu$ for the jump intensity of $Z_w$ at every $p\in C$, and $\underline m\le\E_pZ_w\le\overline m$. If $S$ has the intensity $\nu$ (after a mean-preserving spread onto a lattice), then for every $p\in C$
+\begin{equation}\label{E:cell}
+\E_pZ_w^+\le\E\bigl(\overline m+S-\E S\bigr)^+,\qquad\E_pZ_w^-\le\E\bigl(\underline m+S-\E S\bigr)^- .
+\end{equation}
+The loss is the spread of the mean over the cell and some added variance. The difference of two large sums, which makes a direct bound on the intensities useless at late times, does not enter.
+
+\paragraph{Integral over $w$.} On every path $Z_w$ is nondecreasing in $w$, with $Z_{w'}\ge Z_w+(w'-w)$ for $w'\geq w\ge2$. So $\E Z_w^+$ is taken at the right end of each $w$-cell, $\E Z_w^-$ at the left end, the ramps at their worst values, and the part beyond the last node $W$ is at most $\frac12\E(Z_W^-)^2$, for which \eqref{E:cell} holds as well.
+\paragraph{Densities and means.} The densities are products of monotone factors, so their suprema on a cell of parameters and of $y$ are explicit. For the means, write the density as $(e^\eta-1)$, minus the density of the atoms which are excluded, plus the change due to the exponential tilt. The first part contributes $(e^\eta-1)(w-2)$ exactly. The two others are bounded above and below by sums over $y$-cells, using the monotonicity of $g$, of the excluded density and of the tilt; atoms above $300$ are treated by explicit integrals. Since $g$ is convex, the law of $g(y)$ on a $y$-cell is dominated, in the sense of Lemma~\ref{L:cx}, by masses at its two end values.
+\paragraph{Weights.} The weight is $e^{-A-\theta r(\zeta)+c_\theta(u,\zeta)}$, with $\theta$ constant on each cell, which [GC] allows. The area $A$ is concave in $u$ and increasing in the later time; $r$ decreases and $c_\theta$ increases in $\zeta$; $c_\theta$ is convex in $e^u$. So the supremum is at a corner. The integrals in $c_\theta$ are bounded by one-sided sums.
+\paragraph{Late terms.} $R_2,\tilde R_2,D_3,D_3'$ are closed formulas. $K_2^*$ and $K_2'$ are upper sums over cells in $(u,\zeta)$.
+\section{Result}
+\begin{theorem} If the theorem of [GC] on the two brackets and their bound $V\ge2.2202$ hold, then $V>2.249$, up to the rounding errors discussed below.\end{theorem}
+\begin{center}\begin{tabular}{lr}\toprule Term & upper bound\\\midrule
+$R_1^*$ (no kept atom, $\eta<5.7$) & $0.0462161$\\
+$K_1'$ (kept atom, event of the margin) & $0.0131095$\\
+$R_2+K_2'+e^cD_3'$ & $0.0007288$\\
+$R_1^c$ (no kept atom, ramps, $\eta<7.7$) & $0.0023789$\\
+$K_1^c$ (kept atom, event of the guard, ramps) & $0.0193262$\\
+$\tilde R_2+K_2^*+D_3$ & $0.0022022$\\\midrule
+Sum & $0.0839617$\\\bottomrule\end{tabular}\end{center}
+Hence $V\ge\frac73-0.0839617=2.24937$. The cells are refined adaptively, about $4\cdot10^5$ evaluations in all.
+\section{What is not covered}
+\begin{itemize}
+\item Rounding. The programs work in double precision with small allowances (about $10^{-11}$ per evaluation); no complete error analysis was made. The lattice laws are computed by a fast Fourier transform on a window of $\pm(10$ standard deviations $+6)$, and the mass outside it is neglected. The statement leaves a margin of $3.7\cdot10^{-4}$ over the computed value, and the distance to $2.2202$ is $0.029$.
+\item The result depends on the theorems of [GC], which have not been refereed.
+\item No second program computes the terms $K_1'$ and $K_1^c$ from end to end.
+\end{itemize}
+\paragraph{Checks.} At 36 random parameter points, simulated values of $\bar Q$ ($4000$ paths each) never exceeded the bound of their cell. At 60 random points the weights agreed with another program. A separate quadrature without error control gives $0.0447$ for $R_1^*$, $0.0081$ for $K_1'$ and $0.0023$ for $R_1^c$, below the bounds of the table.
+\end{document}

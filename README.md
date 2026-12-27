@@ -1,22 +1,25 @@
-# Robbins' problem: V < 2.31294 (computer-assisted proof) and 2.306449 ≤ V ≤ 2.306522 (99.98 % confidence)
+# Robbins' problem: 2.249 < V < 2.31294 (computer-assisted) and 2.306449 ≤ V ≤ 2.306522 (99.98 % confidence)
 
 Robbins' problem asks for the least expected rank V that can be achieved when selecting online one of n i.i.d. uniform observations, as n → ∞. Neither the optimal rule nor V is known.
 
-This repository has two separate results.
+This repository has three separate results.
 
-**1. Upper bound V < 2.31294, without simulation.** It is the expected rank of an explicit rule that remembers up to eight rejected observations by bins, bounded by a deterministic recursion. The best proved upper bound we know of is 2.313633 (Gnedin & Carreira). The proof relies on a double-precision computation with a hand estimate of the rounding errors, not on interval arithmetic: [paper/upper_bound.pdf](paper/upper_bound.pdf). It does **not** improve their lower bound 2.2202.
+**1. Upper bound V < 2.31294, without simulation.** It is the expected rank of an explicit rule that remembers up to eight rejected observations by bins, bounded by a deterministic recursion. The best proved upper bound we know of is 2.313633 (Gnedin & Carreira). The proof relies on a double-precision computation with a hand estimate of the rounding errors, not on interval arithmetic: [paper/upper_bound.pdf](paper/upper_bound.pdf). 
 
-**2. A narrower statistical interval.** The repository gives a simulation scheme with proved inequalities E S⁻ ≤ V ≤ E S⁺ and surely bounded scores. A run of 4·10⁸ paths, with its plan fixed beforehand, gives
+**2. Lower bound V > 2.249, without simulation, conditional on the preprint of Gnedin & Carreira.** They prove V > 2.2202 and give a sharper inequality whose value, about 2.27, they evaluate without controlling the integration errors. Here every integral of that inequality is bounded from above on cells. The inequality and the input 2.2202 are theirs; the computation is in double precision without a complete rounding analysis: [paper/lower_bound.pdf](paper/lower_bound.pdf).
+
+**3. A narrower statistical interval.** The repository gives a simulation scheme with proved inequalities E S⁻ ≤ V ≤ E S⁺ and surely bounded scores. A run of 4·10⁸ paths, with its plan fixed beforehand, gives
 
 **2.306449 ≤ V ≤ 2.306522, confidence at least 99.98 %, width 7.3·10⁻⁵.**
 
-**The second result is a statistical statement, not a proved numerical bound.** It assumes that the pseudo-random generator behaves as independent uniforms, it does not cover rounding errors, and nothing here has been peer reviewed.
+**The third result is a statistical statement, not a proved numerical bound.** It assumes that the pseudo-random generator behaves as independent uniforms, it does not cover rounding errors, and nothing here has been peer reviewed.
 
 | Bounds on V | Nature | Source |
 |---|---|---|
 | 1.8502 < V < 2.3268 | proved | Assaf & Samuel-Cahn 1996; Bruss & Ferguson 1993 |
 | 2.2202 < V < 2.313633 | proved | [Gnedin & Carreira, arXiv:2612.20230](https://arxiv.org/abs/2612.20230) |
 | **V < 2.31294** | computer-assisted proof, double precision | **this repository** |
+| **V > 2.249** | computer-assisted, double precision, uses the theorems of Gnedin & Carreira | **this repository** |
 | 2.2731 ≤ V ≤ 2.3088 | statistical, 99.9 % per side | [Mazzella 2026](https://doi.org/10.5281/zenodo.23899928) |
 | 2.305939 ≤ V ≤ 2.306646 | statistical, 99.98 % | [Meng, hexagon:2611.01462 v2](https://hexagonmath.org/abs/2611.01462) |
 | 2.306163 ≤ V ≤ 2.306615 | statistical, 99.98 % | our companion draft, [companion/](companion/) |
@@ -42,6 +45,16 @@ clang -O3 -mcpu=native -o upper/upper upper/upper.c -lm
 python upper/check_upper.py 6 3 3 1.22 7 48     # second implementation, small case
 ```
 
+## Check the lower bound
+```
+cd lower && clang -O3 -mcpu=native -o integ integ.c -lm && clang -O3 -mcpu=native -o klate klate.c -lm
+./par.sh Rc 1e-7 200 ; ./par.sh R1 1e-7 300                   # 8 processes
+./par.sh K1 4e-7 40 ; ./par.sh Kc 4e-7 40                     # up to about 9 minutes each
+./klate 1 280 32 ; ./klate 2 200 32
+python closed.py                                              # closed formulas for the late times
+python total.py                                               # sums the logs of the reported run
+```
+
 ## Check the statistical interval
 ```
 python src/certify_rich.py run/batches.csv run/plan.json     # recompute the interval from the batch sums (rational arithmetic)
@@ -63,6 +76,7 @@ clang -O2 -ffp-contract=off -o src/slab_test src/slab_test.c -lm && python src/t
 ## Contents
 - `paper/`: the note (TeX, PDF)
 - `upper/`: deterministic upper bound, second implementation, simulation of the rule
+- `lower/`: cell bounds for the lower bound, logs of the reported run
 - `src/`: simulator (`robbins_rich.c`, `rich_net.h`, `slab.h`), training (`gen.sh`, `train.py`), verifiers, certification
 - `data/n3.net`: the network used
 - `run/`: plan written before the run, all 4000 batch sums, result
