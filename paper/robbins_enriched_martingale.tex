@@ -69,13 +69,22 @@ occur in \cite{Comp}.\end{proof}
 \paragraph{Sure bounds.} As in \cite[Section~9]{Comp}, a path is stopped at the first event at which $M\ge C$, or $Y-M\ge B_0$ before the rule has selected, or $\tau=7$; and events are
 added so that $M$ rises by at most $C+1-M$, and $Y-M$ by at most $B_0+1-(Y-M)$, between events. The inequalities used there become
 $-\gamma\le\theta(Y-1-c)+\bar q$ and $\gamma\le\frac12\theta^2+k\theta+2+\bar q$, where $\bar q\ge\int_\theta^L|\qt|$ is computed at $\sigma$; the bound for arrivals above $L$ is lowered by $\bar q\Delta$.
-\begin{proposition}\label{prop:sure}
-$\E S^-\le V\le\E S^+$, and surely $S^-\ge-(C+\frac32)$ and $S^+\le B_0+\frac32$.
-\end{proposition}
-\begin{proof} The first statement is proved as in \cite{Comp}, which uses only that the integrand is predictable. Next, $|\qt|\le0.43$ on $[\theta,L]$: above $\zeta_m$, $|\qt|\le\frac15$; below, $\theta$ can be under $\zeta_m$ only if it has decreased,
-that is, if it follows an atom, by at most $\theta(1-e^{-0.1})\le0.0952\,\zeta_{m+1}$, while $|B|\le0.4/(\zeta_{m+1}-\zeta_m)$ and $\zeta_{m+1}/(\zeta_{m+1}-\zeta_m)\le6$ for our nodes; hence $|\qt|\le0.2+0.0952\cdot0.4\cdot6<0.43$.
-So a jump at $z\ge\theta$ is at most $1.43$. A jump at $z<\theta$ is at most $1+c\le\frac32$, by the argument of \cite{Comp} with offset $\delta=c+q(\theta)$ clipped to $[0,\frac12]$. Thus $M\le C+1+\frac32$ up to the stop; candidates are at least $1-M_--\frac32$, the
-terminal term is at least $1-M$, and both are at least $-(C+\frac32)$. For $S^+$: before the stop $Y-M\le B_0+1$; an arrival with $z\ge\theta$ changes $Y-M$ by $p-(p-\qt)=\qt$, an entering atom by $p(L)<0.01$.\end{proof}
+\begin{proposition}\label{prop:sure} $\E S^-\le V\le\E S^+$, and surely $S^-\ge-(C+\frac32)$ and $S^+\le B_0+\frac{14}5$.\end{proposition}
+\begin{proof} The first statement is proved as in \cite{Comp}, which uses only that the integrand is predictable.
+
+\emph{Jumps of $M$ at $z<\theta$.} The jump is less than $G=1+k+\theta-Y+c$. For \textsf{TRK}, $G=1-\frac\theta3-\delta+c$. For \textsf{PIN} and \textsf{FRZ}, $G\le p(\theta)-\delta+c$ when the law is set, and $G$ decreases afterwards. For \textsf{DRF}, $p(\theta)\le\frac13$ when the law is set and $G$ grows by at most $0.2$, the bound imposed on its duration. So the jump is at most $\frac32$.
+
+\emph{Jumps at $z\ge\theta$.} The jump is $p(z)-\qt(z)\le p(z)+|\qt(z)|$. For $z\ge\zeta_m$, $|\qt|\le\frac15$; for $z<\zeta_m$, $|\qt(z)|\le\frac15+|B|(\zeta_m-z)$ with $|B|\le0.4/(\zeta_{m+1}-\zeta_m)$. For \textsf{FRZ}, $\theta\ge\zeta_m$. For \textsf{PIN}, $\theta$ has decreased by at most $0.0952\,\zeta_{m+1}$, and $\zeta_{m+1}\le6(\zeta_{m+1}-\zeta_m)$ for our nodes, so $|\qt|\le0.43$ on $[\theta,L]$. For \textsf{DRF}, $\theta$ rises by at most $0.2$ and the cells above level $2$ have length at least $\frac12$, so $|\qt|\le0.36$. In these three cases the jump is at most $1.43$. For \textsf{TRK}, $\theta\le2$, and the cell has $\zeta_m\le1.6$, $|B|\le1$, or $\zeta_m=2$, $|B|\le\frac45$; hence $|\qt(z)|\le\frac95-\frac45z$ for $z\le2$ and $|\qt(z)|\le\frac15$ for $z>2$. So $|\qt|\le\frac95$ in all cases, and the jump $g$ can exceed $\frac32$ only for \textsf{TRK}, with $z\le2$ and
+\[ g\le\tfrac{14}5-\tfrac{17}{15}z\le\tfrac{14}5-\tfrac{17}{15}\theta,\qquad\text{so }\theta<1.148 .\]
+
+\emph{Large jumps come with many atoms.} In that case let $k$ be the number of near atoms below $\theta$. Each contributes at least $1-\frac\theta3$ to $Y$, so $\frac43\theta+k+\delta=Y\ge\frac73+k(1-\frac\theta3)$, that is, $k\theta\ge7-4\theta-3\delta\ge\frac{11}2-4\theta$. Hence $k\ge3$ if $\theta\le0.8$, $k\ge2$ if $0.8<\theta\le1$, and $k\ge1$ if $1<\theta<1.148$. In the three cases $ke^{-\theta}\ge1.3-\frac{17}{15}\theta$, so
+\begin{equation}\label{eq:many} 1+ke^{-\theta}\ge g-\tfrac12 .\end{equation}
+Moreover $\Lambda\ge1+ke^{-\theta}$ and $\Lambda^{\rm ext}\ge1+ke^{-\theta}$ at the time of this arrival: in Lemma~\ref{lem:slab}, as long as $v\le k+1$, only cells with $n_j<k$ contribute to $a$; they lie in $(0,\theta]$ and $\kappa_j\ge1$, so $a(r,v)\le\theta(v-1)$; and $v(0)=n+1\ge k+1$.
+
+\emph{Lower score.} $M\le C+1$ before each event up to $T^*$. If there is no arrival at $T^*$, or its jump is at most $\frac32$, then $M_{T^*}\le C+\frac52$, and as $\Lambda\ge1$ the terminal term is at least $-(C+\frac32)$; if the jump is larger, the same follows from \eqref{eq:many}. For a near arrival with jump at most $\frac32$, $Z_i-M_{\tau_i}\ge1-(C+1)-\frac32$; with a larger jump, $Z_i\ge1+k\ge g-\frac12$ gives the same bound. The bounds for arrivals above $L$ are at least $L-C$, by the guards.
+
+\emph{Upper score.} $Y-M\le B_0+1$ before $\rho$ and before the forced stop. An acceptance gives $Z_\rho-M_\rho=(Y-M)_{\rho-}-c$. At a forced stop $Y-M$ jumps by $\qt(z)\le\frac95$ at a rejected arrival, or by $p(L)<0.01$ at an entrance.\end{proof}
+\emph{Correction, 28 December 2026.} The first version stated $S^+\le B_0+\frac32$, with a proof that overlooked rising thresholds in the cell of $\qt$. The interval below is unchanged: the bound for $S^-$ holds as stated, and the bet used for $S^+$ is admissible for the new bound $7.8$ as well.
 
 \section{A sharper terminal bound}\label{sec:slab}
 The bound of \cite{Comp} freezes the ranks at the stop and ignores later atoms; in dense states it is too low by about $1.43$. We keep the expected number of later atoms below the selected one.
