@@ -2,7 +2,7 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}\usepackage[margin=2.7cm]{geometry}
 \newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\E}{\mathbb E}
-\title{A computer-assisted upper bound $V<2.31294$ in Robbins' problem}\author{Hugo Moriceau\thanks{Mathematics, programs and text prepared with Claude (Anthropic). Not peer reviewed.}}\date{27 December 2026}
+\title{A computer-assisted upper bound $V<2.31294$ in Robbins' problem}\author{Hugo Moriceau\thanks{Work directed by the author and carried out with the help of an AI system (Claude, Anthropic) for the mathematics, the programs and the text. Not peer reviewed.}}\date{27 December 2026}
 \begin{document}\maketitle
 \begin{abstract}
 Let $V$ be the limiting least expected rank in Robbins' problem. We compute, without simulation, an upper bound for the expected rank of an explicit stopping rule that remembers up to eight rejected observations, by their bins only. This gives $V<2.31294$; this is below the $2.313633$ of Gnedin and Carreira (arXiv:2612.20230), but it is not a record: sinana (Zenodo 25266731) and Boguslavskaya (hexagon:2612.07943) have $V<2.307162$ and $V<2.307045$ by computer-assisted deterministic calculations. The computation is rigorous with respect to rounding: constants are enclosed in ball arithmetic and every later operation is rounded in the safe direction (Section~\ref{S:round}).

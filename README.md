@@ -91,6 +91,6 @@ clang -O2 -ffp-contract=off -o src/slab_test src/slab_test.c -lm && python src/t
 - `companion/`: the earlier draft on which the note builds, with its program and data
 
 ## Credits
-Project run by Hugo Moriceau; mathematics, programs and text prepared with Claude (Anthropic). The work builds on the Poisson model of Gnedin and Carreira, on the duality of Rogers and of Haugh and Kogan, and on Meng's use of bounded scores and betting bounds (Waudby-Smith and Ramdas).
+This work was directed by Hugo Moriceau and carried out with the help of an AI system (Claude, Anthropic) for the mathematics, the programs and the text. The work builds on the Poisson model of Gnedin and Carreira, on the duality of Rogers and of Haugh and Kogan, and on Meng's use of bounded scores and betting bounds (Waudby-Smith and Ramdas).
 
 Corrections and independent checks are welcome. MIT License.
