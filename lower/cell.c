@@ -8,8 +8,8 @@
 #include <math.h>
 #include <complex.h>
 typedef double complex cd;
-#define YM 2000
-#define NW 400
+#define YM 6000
+#define NW 4000
 static const double L1 = 0.8, L2 = 1.5, YMAX = 300.0, CAP = 0.3;
 static double LL = 2.2202; static int KIND; static double TT;        /* kind 1 guard, 2 margin; TT: level L2 before, L1 after */
 static double g(double y) { return y <= 2 ? 1-y/3 : 4/(3*y*y); }

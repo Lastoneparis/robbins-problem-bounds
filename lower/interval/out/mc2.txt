@@ -1,0 +1,26 @@
+kind 2 case 0 ramp 1 th 0 t 0.33 MC 0.0009(0.0001) point 0.0012 cell 0.0040 
+kind 1 case 0 ramp 1 th 0 t 0.34 MC 0.0011(0.0002) point 0.0012 cell 0.0019 
+kind 1 case 1 ramp 0 th 3.0 t 1.72 MC 0.1400(0.0027) point 0.1507 cell 0.1714 
+kind 1 case 1 ramp 1 th 3.0 t 1.80 MC 0.0118(0.0009) point 0.0159 cell 0.0378 
+kind 1 case 1 ramp 1 th 0.7 t 1.20 MC 0.0095(0.0007) point 0.0115 cell 0.0180 
+kind 1 case 0 ramp 0 th 0 t 0.36 MC 0.0406(0.0010) point 0.0436 cell 0.0462 
+kind 1 case 1 ramp 0 th 1.4 t 2.79 MC 0.1804(0.0037) point 0.1985 cell 0.3770 
+kind 1 case 2 ramp 1 th 0.7 t 2.01 MC 0.0185(0.0013) point 0.0209 cell 0.0690 
+kind 1 case 1 ramp 1 th 3.0 t 1.70 MC 0.0129(0.0009) point 0.0158 cell 0.0195 
+kind 2 case 0 ramp 1 th 0 t 0.22 MC 0.0006(0.0001) point 0.0006 cell 0.0011 
+kind 1 case 0 ramp 1 th 0 t 0.46 MC 0.0014(0.0002) point 0.0017 cell 0.0025 
+kind 1 case 2 ramp 0 th 1.4 t 1.97 MC 0.1524(0.0031) point 0.1661 cell 0.2558 
+kind 2 case 0 ramp 0 th 0 t 0.04 MC 0.0390(0.0004) point 0.0407 cell 0.0432 
+kind 2 case 0 ramp 1 th 0 t 1.48 MC 0.0071(0.0007) point 0.0097 cell 0.0137 
+kind 2 case 0 ramp 0 th 0 t 0.04 MC 0.0392(0.0004) point 0.0406 cell 0.0433 
+kind 2 case 1 ramp 0 th 0.0 t 2.83 MC 0.1736(0.0036) point 0.1832 cell 0.2476 
+kind 1 case 1 ramp 0 th 1.4 t 1.71 MC 0.1314(0.0026) point 0.1498 cell 0.1686 
+kind 2 case 1 ramp 1 th 1.4 t 1.36 MC 0.0034(0.0004) point 0.0041 cell 0.0357 
+kind 1 case 1 ramp 1 th 0.0 t 2.28 MC 0.0184(0.0012) point 0.0238 cell 0.0473 
+kind 1 case 1 ramp 0 th 0.0 t 0.37 MC 0.0971(0.0018) point 0.1006 cell 0.1122 
+kind 1 case 2 ramp 0 th 0.0 t 0.33 MC 0.1137(0.0016) point 0.1160 cell 0.1217 
+kind 2 case 1 ramp 0 th 0.7 t 0.60 MC 0.0847(0.0018) point 0.0857 cell 0.0955 
+kind 2 case 0 ramp 1 th 0 t 1.54 MC 0.0084(0.0007) point 0.0105 cell 0.0258 
+kind 1 case 2 ramp 0 th 0.0 t 2.68 MC 0.1705(0.0035) point 0.1801 cell 0.2887 
+kind 1 case 1 ramp 1 th 0.7 t 2.37 MC 0.0175(0.0013) point 0.0218 cell 0.0735 
+bad 0

@@ -8,7 +8,7 @@ This repository has three separate results.
 
 **1. Upper bound V < 2.31294, without simulation.** It is the expected rank of an explicit rule that remembers up to eight rejected observations by bins, bounded by a deterministic recursion. It is below the 2.313633 of Gnedin & Carreira, but above the later bounds in the table. The computation uses directed rounding throughout, with constants enclosed in ball arithmetic (Arb): [paper/upper_bound.pdf](paper/upper_bound.pdf).
 
-**2. Lower bound V > 2.249, without simulation, conditional on the preprint of Gnedin & Carreira.** They prove V > 2.2202 and give a sharper inequality whose value, about 2.27, they evaluate without controlling the integration errors. Here every integral of that inequality is bounded from above on cells. The inequality and the input 2.2202 are theirs; the computation is in double precision without a complete rounding analysis: [paper/lower_bound.pdf](paper/lower_bound.pdf).
+**2. Lower bound V > 2.249, without simulation, conditional on the preprint of Gnedin & Carreira.** They prove V > 2.2202 and give a sharper inequality whose value, about 2.27, they evaluate without controlling the integration errors. Here every integral of that inequality is bounded from above on cells. The inequality and the input 2.2202 are theirs; all six terms are now certified with directed rounding (V ≥ 2.24936152): [paper/lower_bound.pdf](paper/lower_bound.pdf).
 
 **3. A statistical interval.** The repository gives a simulation scheme with proved inequalities E S⁻ ≤ V ≤ E S⁺ and surely bounded scores. A run of 4·10⁸ paths, with its plan fixed beforehand, gives
 
@@ -24,7 +24,7 @@ This repository has three separate results.
 | **2.303310 < V < 2.307045** | computer-assisted, deterministic; best we know of | [Boguslavskaya, hexagon:2612.07943 v2](https://hexagonmath.org/2612.07943v2) |
 | 2.3065087 ≤ V ≤ 2.3065099 | statistical, 99 % | sinana, as quoted by Boguslavskaya |
 | V < 2.31294 | computer-assisted, directed rounding | **this repository** |
-| V > 2.249 | computer-assisted, double precision, uses the theorems of Gnedin & Carreira | **this repository** |
+| V > 2.249 | computer-assisted, directed rounding, conditional on the theorems of Gnedin & Carreira | **this repository** |
 | 2.2731 ≤ V ≤ 2.3088 | statistical, 99.9 % per side | [Mazzella 2026](https://doi.org/10.5281/zenodo.23899928) |
 | 2.305939 ≤ V ≤ 2.306646 | statistical, 99.98 % | [Meng, hexagon:2611.01462 v2](https://hexagonmath.org/abs/2611.01462) |
 | 2.306163 ≤ V ≤ 2.306615 | statistical, 99.98 % | our companion draft, [companion/](companion/) |
@@ -49,7 +49,7 @@ python tables.py 26 6 3.0 957 1024 2 25 > T && ./upper_ivl T      # light run, V
 python tables.py 26 8 3.1 957 1024 3 25 > T && ./upper_ivl T      # V <= 2.3129299489 (0x1.280e16ac24a3fp+1)
 python check_upper.py 6 3 3 1.22 7 48                             # second implementation, small case
 ```
-`upper.c` is the earlier version in ordinary double precision.
+`upper.c` is the earlier version in ordinary double precision. `convergence.sh` recomputes the table of the bound against N, bin ratio, substeps, W and final time (output in `convergence.txt`).
 
 ## Check the lower bound
 ```
@@ -60,6 +60,7 @@ cd lower && clang -O3 -mcpu=native -o integ integ.c -lm && clang -O3 -mcpu=nativ
 python closed.py                                              # closed formulas for the late times
 python total.py                                               # sums the logs of the reported run
 ```
+These are the double-precision programs. The certified version, with directed rounding, is in [lower/interval/](lower/interval/); its README has the commands and the assumptions. To add up the certified terms of the reported run: `cd lower/interval && clang++ -std=c++17 -O3 -mcpu=native -frounding-math -ffp-contract=off -o total total.cpp && cat out/*.cert.[0-9] out/late.txt | ./total`.
 
 ## Check the statistical interval
 ```
@@ -82,7 +83,7 @@ clang -O2 -ffp-contract=off -o src/slab_test src/slab_test.c -lm && python src/t
 ## Contents
 - `paper/`: the note (TeX, PDF)
 - `upper/`: deterministic upper bound, second implementation, simulation of the rule
-- `lower/`: cell bounds for the lower bound, logs of the reported run
+- `lower/`: cell bounds for the lower bound, logs of the reported run; `lower/interval/`: the same with directed rounding
 - `src/`: simulator (`robbins_rich.c`, `rich_net.h`, `slab.h`), training (`gen.sh`, `train.py`), verifiers, certification
 - `data/n3.net`: the network used
 - `run/`: plan written before the run, all 4000 batch sums, result

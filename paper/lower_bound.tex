@@ -5,7 +5,7 @@
 \title{A computer-assisted lower bound $V>2.249$ in Robbins' problem}\author{Hugo Moriceau\thanks{Mathematics, programs and text prepared with Claude (Anthropic). Not peer reviewed.}}\date{27 December 2026}
 \begin{document}\maketitle
 \begin{abstract}
-Gnedin and Carreira (arXiv:2612.20230, below [GC]) prove $V>2.2202$ for the limiting least expected rank $V$ in Robbins' problem, and give an inequality with a cap whose floating-point evaluation is about $2.27$, without control of the integration errors. We bound every integral of that inequality from above by sums over cells, and obtain $V>2.249$. The inequality, the theorems behind it and the input $V\ge2.2202$ are due to [GC], whose paper is a preprint. The computation is in double precision, not in interval arithmetic.
+Gnedin and Carreira (arXiv:2612.20230, below [GC]) prove $V>2.2202$ for the limiting least expected rank $V$ in Robbins' problem, and give an inequality with a cap whose floating-point evaluation is about $2.27$, without control of the integration errors. We bound every integral of that inequality from above by sums over cells, and obtain $V>2.249$. The inequality, the theorems behind it and the input $V\ge2.2202$ are due to [GC], whose paper is a preprint. All six terms are certified with directed rounding.
 \end{abstract}
 \section{The inequality}
 We use the notation of [GC]: $g(y)=1-y/3$ for $y\le2$ and $4/(3y^2)$ for $y>2$; the margin at $w$ of a configuration $\beta$ is
@@ -39,19 +39,28 @@ The loss is the spread of the mean over the cell and some added variance. The di
 \paragraph{Weights.} The weight is $e^{-A-\theta r(\zeta)+c_\theta(u,\zeta)}$, with $\theta$ constant on each cell, which [GC] allows. The area $A$ is concave in $u$ and increasing in the later time; $r$ decreases and $c_\theta$ increases in $\zeta$; $c_\theta$ is convex in $e^u$. So the supremum is at a corner. The integrals in $c_\theta$ are bounded by one-sided sums.
 \paragraph{Late terms.} $R_2,\tilde R_2,D_3,D_3'$ are closed formulas. $K_2^*$ and $K_2'$ are upper sums over cells in $(u,\zeta)$.
 \section{Result}
-\begin{theorem} If the theorem of [GC] on the two brackets and their bound $V\ge2.2202$ hold, then $V>2.249$, up to the rounding errors discussed below.\end{theorem}
-\begin{center}\begin{tabular}{lr}\toprule Term & upper bound\\\midrule
-$R_1^*$ (no kept atom, $\eta<5.7$) & $0.0462161$\\
-$K_1'$ (kept atom, event of the margin) & $0.0131095$\\
-$R_2+K_2'+e^cD_3'$ & $0.0007288$\\
-$R_1^c$ (no kept atom, ramps, $\eta<7.7$) & $0.0023789$\\
-$K_1^c$ (kept atom, event of the guard, ramps) & $0.0193262$\\
-$\tilde R_2+K_2^*+D_3$ & $0.0022022$\\\midrule
-Sum & $0.0839617$\\\bottomrule\end{tabular}\end{center}
-Hence $V\ge\frac73-0.0839617=2.24937$. The cells are refined adaptively, about $4\cdot10^5$ evaluations in all.
+\begin{theorem} If the theorem of [GC] on the two brackets and their bound $V\ge2.2202$ hold, then $V>2.249$.\end{theorem}
+\begin{center}\begin{tabular}{lrr}\toprule Term & certified bound & grid value in [GC]\\\midrule
+$R_1^*$ (first bracket, no kept atom, $\eta<5.7$) & $0.0462163$ & $0.04437$\\
+$K_1'$ (first bracket, one kept atom) & $0.0131143$ & $0.00374$\\
+$R_2+K_2'+e^cD_3'$ (first bracket, late times) & $0.0007288$ & $0.00075$\\
+$R_1^c$ (second bracket, no kept atom, $\eta<7.7$) & $0.0023790$ & $0.00184$\\
+$K_1^c$ (second bracket, one kept atom) & $0.0193315$ & $0.00567$\\
+$\tilde R_2+K_2^*+D_3$ (second bracket, late times) & $0.0022022$ & $0.00206$\\\midrule
+Sum & $0.0839719$ & $0.05843$\\\bottomrule\end{tabular}\end{center}
+Hence $V\ge2.24936$. The last column is the table ``The two brackets'' of [GC], for $L=2.2313$; its lines are grouped a little differently: $0.00184$ is for $\eta<4$ only, and $0.00567=0.00470+0.00097$ contains all terms for $4<\eta<7.7$. It uses the refinement by the number of atoms below the kept atom, which we do not use. So of the total difference $0.0255$, about $0.023$ comes from the two terms with one kept atom, through the cells and the missing refinement together, and about $0.002$ from the terms without a kept atom.
+\subsection*{Rounding}
+All six terms were recomputed with directed rounding (programs \texttt{lower/interval/}). Every quantity is an interval with double-precision ends, computed in the rounding mode towards $+\infty$; $\exp$, $\log$, $\sin$, $\cos$ and $\mathrm{arsinh}$ are evaluated by our own Taylor sums with explicit remainders, and no value of a mathematical library enters a bound. An ordinary double-precision program only proposes the refinement and the exponents $\theta$. The certifying program bisects the base cells again and evaluates a bound on each of the $55\,794$ leaves (end points are machine numbers, so the leaves cover the domain exactly; decimal constants are enclosed, and the domain is enlarged where an end point is not a machine number). The masses of the lattice jumps are rounded upwards. By Lemma~\ref{L:cx} this keeps the domination, and the compensating mean is that of the masses actually used, enclosed in an interval. The law of the lattice sum is the only quantity computed without intervals. Let $N$ be the length of the transform, $J$ the vector of masses and $\varepsilon_N$ the relative $\ell^2$ error of the fast Fourier transform given by Theorem~24.2 of Higham, \emph{Accuracy and Stability of Numerical Algorithms}, with unit roundoff $2^{-52}$ and with the error of the twiddle factors, which we measure against enclosures. The exponent $\hat J(k)-\hat J(0)$ then has an error of at most $\Delta=\varepsilon_N\sqrt N\,\|J\|_2+\delta$, where $\delta$ bounds the error of the total mass, and the computed law $\hat p$ satisfies
+\[
+\|\hat p-p\|_2\le N^{-1/2}\bigl(e^{\Delta}-1+\varepsilon_N\bigr)\|\hat\varphi\|_2+\text{(errors of }\exp,\sin,\cos),
+\]
+$\hat\varphi$ being the computed characteristic function. By the Cauchy--Schwarz inequality the expectation of $x^\pm$ is at most $\sum_k\hat p_k^+x_k^\pm+\|\hat p-p\|_2\,\|x^\pm\|_2$, and similarly for $(x^-)^2$. The part outside the window is bounded by an exponential Chebyshev inequality for the mass and the first two moments. The largest contribution of the transform error to a single expectation is $1.1\cdot10^{-4}$, on cells of negligible weight, and that of the window is below $10^{-12}$. The certified bounds are
+\begin{center}\begin{tabular}{lr}\toprule Term & certified upper bound\\\midrule
+$R_1^*$ & $0.0462162062$\\ $K_1'$ & $0.0131142469$\\ $R_2+K_2'+e^cD_3'$ & $0.0007287540$\\ $R_1^c$ & $0.0023789634$\\ $K_1^c$ & $0.0193314752$\\ $\tilde R_2+K_2^*+D_3$ & $0.0022021681$\\\midrule Sum & $0.0839718130$\\\bottomrule\end{tabular}\end{center}
+so that $V\ge2.24936152$, given the theorem of [GC] and $V\ge2.2202$. This assumes IEEE~754 arithmetic, a compiler that respects the rounding mode, and the cited theorem on the transform. The program itself has not been formally verified.
+
 \section{What is not covered}
 \begin{itemize}
-\item Rounding. The programs work in double precision with small allowances (about $10^{-11}$ per evaluation); no complete error analysis was made. The lattice laws are computed by a fast Fourier transform on a window of $\pm(10$ standard deviations $+6)$, and the mass outside it is neglected. The statement leaves a margin of $3.7\cdot10^{-4}$ over the computed value, and the distance to $2.2202$ is $0.029$.
 \item The result depends on the theorems of [GC], which have not been refereed.
 \item No second program computes the terms $K_1'$ and $K_1^c$ from end to end.
 \end{itemize}

@@ -72,6 +72,21 @@ f\ge\sigma_0+\mathcal LU,\quad 2a\ge\sigma_1+\mathcal Lf,\quad 3c_0\ge\mathcal L
 \]
 and an upper bound of $U+d(f+d(a+d(c_0+\beta+\eta)))$. These five inequalities give $w'\ge F(r,w)$ as in the proof of Lemma~\ref{L:super}: the coefficients of $1$, $r$ and $r^2$ in $w'-\bar F(r,w)$ are nonnegative, the last one after absorbing the term in $r^3$. An upper bound of $\mathcal Lv$ is obtained from an upper bound of the remaining width $h_k-x_k$ where $v\ge0$ and from a lower bound where $v<0$. All other sums have nonnegative terms. Hence the printed number is an upper bound of $u(0)$ without any rounding assumption beyond the correctness of IEEE directed rounding, of the compiler and of Arb.
 
+\subsection{Dependence on the parameters}
+All values are upper bounds from the program with directed rounding. One parameter is changed at a time from $N=5$, $1/\rho=877/1024$, two substeps, $K=14$, $W=3$, $11$ steps; $K$ and the number of steps follow $\rho$ so that the smallest bin and the final log-time stay about the same.
+\begin{center}\small\begin{tabular}{lccccccc}\toprule
+$N$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$\\
+bound & $2.32381$ & $2.32115$ & $2.31959$ & $2.31855$ & $2.31784$ & $2.31733$ & $2.31696$\\\midrule
+$\log\rho$ & $0.266$ & $0.202$ & $0.155$ & $0.117$\\
+bound & $2.32425$ & $2.32031$ & $2.31784$ & $2.31614$\\\midrule
+substeps & $1$ & $2$ & $3$ & $4$\\
+bound & $2.32264$ & $2.31784$ & $2.31708$ & $2.31685$\\\midrule
+$W$ & $3.0$ & $3.4$ & $3.8$\\
+bound & $2.31784$ & $2.31763$ & $2.31776$\\\midrule
+steps & $6$ & $8$ & $11$ & $14$ & $18$\\
+bound & $2.31984$ & $2.31834$ & $2.31784$ & $2.31782$ & $2.31782$\\\bottomrule\end{tabular}\end{center}
+The final time, the substeps and $W$ are nearly exhausted. The bin width and $N$ are not: from $\log\rho=0.155$ to $0.117$ the bound still falls by $0.0017$, close to linearly in $\log\rho$, and each further atom removes about $0.7$ of the previous gain. In the fictitious model a rejected atom is redrawn in its bin, which costs an amount of the order of the bin width.
+
 \subsection{Checks}
 \begin{itemize}
 \item $200\,000$ random operations of the processor in the directed mode, compared with exact rational arithmetic, were all correctly rounded upwards. On a small case the run with all roundings downwards differs by less than $10^{-12}$.
