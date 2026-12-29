@@ -4,6 +4,10 @@
 
 Robbins' problem asks for the least expected rank V that can be achieved when selecting online one of n i.i.d. uniform observations, as n → ∞. Neither the optimal rule nor V is known.
 
+## The rate of convergence is (log n)/n (new, 29 December 2026)
+
+Let v_n be the least expected rank with n observations. Gnedin & Carreira proved c/n ≤ V − v_n ≤ C√(log n / n) and asked for the true order. [rate/rate.pdf](rate/rate.pdf) proves that it is **exactly of order (log n)/n**. It also proves that the optimal threshold satisfies (1−t)H_t → 2 in probability, which they had suggested, and that the rank selected by the optimal rule has infinite variance. The proof does not use a computer. We found no earlier proof of these statements.
+
 ## Losses r(r+1) and r² (new, 29 December 2026)
 
 Here the observations are seen, and the cost is a function of the final rank r of the selected one. V is the limiting least expected cost.
@@ -19,7 +23,7 @@ Here the observations are seen, and the cost is a function of the final rank r o
 - [convergence/](convergence/): for all losses of at most power growth, V is the common limit of two values given by finite dynamic programs, with an error of order √(log n / n). The rate for the loss r, and the construction, are due to Gnedin & Carreira; the cells go back to Prellberg and to Brice, Bruss, Majumdar & Raskin. This is a theorem of convergence and does not give better numbers.
 - [nonrandom/](nonrandom/): numerical estimates of the best nonrandom threshold curves.
 
-These papers were checked with the AI system that helped to write them, not yet by a mathematician.
+These papers, and the one on the rate, were checked with the AI system that helped to write them, not yet by a mathematician.
 
 ## The loss r
 
@@ -100,6 +104,7 @@ clang -O2 -ffp-contract=off -o src/slab_test src/slab_test.c -lm && python src/t
 ```
 
 ## Contents
+- `rate/`: the rate of convergence of v_n to V
 - `quadratic/`, `convergence/`, `nonrandom/`: losses r(r+1), r² and general losses
 - `paper/`: the note (TeX, PDF)
 - `upper/`: deterministic upper bound, second implementation, simulation of the rule

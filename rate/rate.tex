@@ -1,0 +1,150 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage{microtype,lmodern,amsmath,amssymb,amsthm,booktabs}\usepackage[hidelinks]{hyperref}\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}\newcommand{\1}{\mathbf 1}\newcommand{\cF}{\mathcal F}
+\title{The rate of convergence in Robbins' problem is $(\log n)/n$}
+\author{Hugo Moriceau\thanks{This work was directed by the author and carried out with the help of an AI system (Claude, Anthropic) for the mathematics, the programs and the text. Not peer reviewed.}}\date{29 December 2026}
+\emergencystretch=2em
+\begin{document}\maketitle
+\begin{abstract}
+Let $v_n$ be the least expected rank in Robbins' problem with $n$ independent uniform observations and full information, and $V=\lim v_n$. Gnedin and Carreira proved $c/n\le V-v_n\le C\sqrt{\log n/n}$ and asked which of the two is the true order. We prove that it is neither: $V-v_n$ is of the exact order $(\log n)/n$. The reason is that the optimal rule in the limiting Poisson model is still running at time $t$ with a probability of the exact order $(1-t)^2$, which makes the second moment of the selected height diverge logarithmically. On the way we prove that the optimal threshold $H_t$ satisfies $(1-t)H_t\to2$ in probability, which was suggested in the same paper, and that the rank selected by the optimal rule has infinite variance.
+\end{abstract}
+
+\section{Results}
+\paragraph{The two models.} In the finite problem $U_1,\dots,U_n$ are independent and uniform on $[0,1]$ and are observed one by one; a stopping rule $\sigma$ selects $U_\sigma$, and the loss is its rank among all $n$. $v_n$ is the least expected loss. In the Poisson model the atoms $(t,x)$, $0<t<1$, $x>0$, of a Poisson process of unit intensity are observed in the order of $t$, and the loss is the rank of the selected atom by $x$ among all atoms. $V$ is its least expected loss. It is known that $v_n<V$, $v_n\uparrow V$ \cite{G07,GC}, that $V<\frac73$ \cite{BF}, and that the Poisson problem has an optimal rule $\tau^*$, which accepts $(t,x)$ iff $x<H_t$ for a threshold $H_t$ depending on the past \cite[Proposition~10]{G07}. We take $H_t$ as a function of \emph{all} atoms before $t$: it is the supremum of the $x$ for which stopping at $(t,x)$ costs less than rejecting it. On $\{\tau^*\ge t\}$ it coincides with the process $H^\circ_t$ of \cite{G07,GC} (denoted $H_t$ there); see Theorem~\ref{T:late}(a).
+
+\begin{theorem}\label{T:rate} There are constants $0<c\le C<\infty$ with
+\[ c\,\frac{\log n}n\ \le\ V-v_n\ \le\ C\,\frac{\log n}n\qquad(n\ge2). \]
+\end{theorem}
+\begin{theorem}\label{T:late} (a) $(1-t)H_t\to2$ in probability as $t\to1$, unconditionally and also conditionally on $\{\tau^*>t\}$. The same holds for the threshold process $H^\circ_t$ of \cite{G07,GC}, which is computed from the past without the atoms that fell below the threshold. (b) There are $0<c\le C<\infty$ with $c(1-t)^2\le\PP(\tau^*>t)\le C(1-t)^2$ for $0\le t<1$. (c) The rank $R$ selected by $\tau^*$ has $\PP(R>r)\ge c/r^2$ for $r\ge1$ with some $c>0$; so $\E R^2=\infty$.
+\end{theorem}
+Theorem~\ref{T:rate} answers the first of the open problems of \cite[Section 9]{GC}, and Theorem~\ref{T:late}(a) proves the asymptotics proposed in the fifth.
+
+\paragraph{Heuristics.} Late in the process there are many past atoms, and by the law of large numbers the rank of a selected height $x$ is close to $x$. So the late problem is Moser's problem of minimising $\E x$, with threshold $2/(1-t)$; this observation is made in \cite[Section 6.3 and Section 9, problem (5)]{GC}. For the rule with the threshold exactly $2/(1-t)$ the survival probability is $(1-t)^2$, and the selected height and its rank have tails of order $x^{-2}$ \cite[Section 4]{GC}. We show that the optimal rule has the same order of survival, and a rank with a tail of at least this order. When time is cut into $n$ slots and only the lowest atom of a slot counts, a slot with two atoms below $\xi$ changes the rank by one. There are about $\xi^2/(2n)$ such slots, and $\E[\xi^2;\xi\le n]$ is of order $\log n$. In Moser's problem itself the correction $\log n$ is classical; see Lemma~\ref{L:moser}.
+
+\paragraph{Numbers.} With the values of $v_n$ in \cite[Table 2]{GC} (exact for $n\le4$, numerical estimates for $n\ge5$; the accuracy stated there affects the quotient by about $0.02$ at $n=10$ and $0.04$ at $n=12$, and none is stated for $n=14$) and $V\approx2.3065$ (the simulated loss of a rule, \cite[Section 7.3]{GC}; not a proved value), the quotient $n(V-v_n)/\log n$ is
+\begin{center}\begin{tabular}{lccccccc}\toprule $n$&4&5&6&8&10&12&14\\\midrule $n(V-v_n)/\log n$&2.35&2.29&2.26&2.24&2.24&2.24&2.25\\\bottomrule\end{tabular}\end{center}
+while $n(V-v_n)$ rises from $3.25$ to $5.93$ and $(V-v_n)\sqrt{n/\log n}$ falls from $1.38$ to $0.98$. For the best rule with thresholds fixed in advance, whose value $w_n$ can be computed for large $n$ (\texttt{memoryless.py}) and tends to $W\approx2.32659$ \cite{BF,GC}, the quotient $n(W-w_n)/\log n$ is $2.24$, $2.28$, $2.29$, $2.28$, $2.27$, $2.25$ for $n=10,50,100,200,400,800$. These numbers illustrate the theorem and are not used in the proof.
+
+\paragraph{Conventions.} $c,C$ are positive absolute constants, which may change from line to line. $C_p$ depends on $p$ only.
+
+\section{Preliminaries}
+\begin{lemma}[concentration]\label{L:conc} Let $N(y)$, $y\ge0$, be either a Poisson process with a rate at most $1$ at every point, or $N(y)=\#\{i\le K:nU_i<y\}$ with $K\le n$. For $L\ge1$ let $G=\sup_{y\ge0}|N(y)-\E N(y)|/(y+L)$. Then
+\[ \PP(G>\varepsilon)\le C\varepsilon^{-3}e^{-c\varepsilon^2L}\ (0<\varepsilon\le1),\qquad \PP(G>x)\le Ce^{-cxL}\ (x\ge1). \]
+In particular $\PP(G>L^{-1/4})\le C_pL^{-p}$ for every $p$. \end{lemma}
+\begin{proof}
+The variance of $N(y)$ is at most $\E N(y)\le y$. Bernstein's inequality gives $\PP(|N(y)-\E N(y)|>\frac\varepsilon2(y+L))\le2e^{-c\min(\varepsilon,\varepsilon^2)(y+L)}$. Apply it at the points $y_i=i\varepsilon' L/4$, $i\ge0$, $\varepsilon'=\min(\varepsilon,1)$. Between two of them $\E N$ grows by at most $\varepsilon L/4$, and $N$ is monotone, so the bound at the points implies the bound with $\varepsilon$ for all $y$. The sum over $i$ is at most $C\bigl(1+(\varepsilon'\min(\varepsilon,\varepsilon^2)L)^{-1}\bigr)e^{-c\min(\varepsilon,\varepsilon^2)L}$. The last statement follows with $\varepsilon^2L=L^{1/2}$.
+\end{proof}
+
+\begin{lemma}[Moser]\label{L:moser} Let $A_j$ be the least value of $\E U_\sigma$ over stopping rules for $j$ observations. Then $A_1=\frac12$, $A_{j+1}=A_j-\frac12A_j^2$, $A_j\ge\frac1{j+1}$ and $A_j\ge\frac2j\bigl(1-\frac{C\log(j+1)}j\bigr)$. In the Poisson model on the time interval $(t,1)$, the least expected height of the selected atom is $\frac2{1-t}$.\end{lemma}
+\begin{proof}
+$A_{j+1}=\E\min(U,A_j)$. The second bound is the expected minimum. For $B_j=1/A_j$ we have $B_{j+1}=B_j/(1-\frac1{2B_j})=B_j+\frac12+O(1/B_j)$ and $B_{j+1}\ge B_j+\frac12$, so $B_j\ge j/2$ and $B_j\le\frac j2+C\log(j+1)+C$. The last statement is \cite[Section 3]{G07}; it also follows by scaling from the equation $m'=\frac12m^2$ for the value $m(t)$.
+\end{proof}
+
+\begin{lemma}\label{L:rules} (a) For $j$ observations there is a rule with expected rank at most $\frac73$ and $\E U_\sigma\le C/j$. (b) In the Poisson model let $\chi_b$, $b>1$, started at time $s$, select the first later atom with $(1-t)x\le b$. Its height $\zeta$ has mean $\frac{b^2}{2(b-1)}\cdot\frac1{1-s}$, and its rank among the atoms after $s$ has mean $\frac b2+\frac1{b^2-1}+1$; this is $\frac73$ for $b=2$. \end{lemma}
+\begin{proof}
+(a) An optimal rule has expected rank $v_j<V<\frac73$, and $j\,\E U_\sigma\le4v_j+5$ by \cite[Lemma 5.1]{GC}, applied to the rank of the selected value. (b) \cite{BF,G07}. For the height: in the time $a=-\log\frac{1-t}{1-s}$ the rule stops at rate $b$, at a level uniform on $[0,b]$.
+\end{proof}
+
+\section{The upper estimate}
+Let $\sigma$ be an optimal rule for $n$ observations. We write $j=n-k$ for the number of observations after the $k$th. Let $M(y)=\#\{i<k:U_i<y\}$. If $U_k=x$ is accepted, the expected rank is $1+M(x)+jx$, increasing in $x$. If it is rejected, the continuation value is nonincreasing in $x$. So for $j\ge1$ the rule accepts iff $x<h_k$ with a threshold $h_k$ depending on $U_1,\dots,U_{k-1}$, and $h_n=1$. We define $h_k$ for every past $U_1,\dots,U_{k-1}$, as the threshold of the optimal continuation when these $k-1$ values have been rejected, whether or not $\sigma$ has stopped earlier. Let $S_j$ be the event that $\sigma$ has rejected $U_1,\dots,U_{k-1}$, $k=n-j$, and $s_j=\PP(S_j)$. For $j\ge1$ put
+\[ G_j=\sup_{0\le y\le1}\frac{|M(y)-(k-1)y|}{ny+n/j},\qquad \varepsilon_j=(j/n)^{1/4}. \]
+By Lemma~\ref{L:conc} with $L=n/j$, we have $\PP(G_j>\varepsilon_j)\le C_p(j/n)^p$ for all $p$. Note that $G_j$ is a function of $U_1,\dots,U_{k-1}$ without any conditioning.
+
+\begin{lemma}\label{L:thr} Let $1\le j\le n-1$. (a) If $G_j\le\varepsilon_j$, then $h_k\ge A_j(1-C\varepsilon_j)$. (b) If $G_j\le\frac14$, then $h_k\le C/j$ and $M(h_k)\le Cn/j$. (c) If $G_j>\frac14$, then $h_k\le CG_jn/j^2$ and $M(h_k)\le CG_j^2(n/j)^2$.\end{lemma}
+\begin{proof}
+Write $K=k-1$, so that $K+j=n-1$.
+
+(a) Whatever the player does after rejecting $x$, the final rank is at least $1+M(Y)$, $Y$ the selected value, and $\E Y\ge A_j$. So the continuation value is at least $1+(K-\varepsilon_jn)\,\E Y-\varepsilon_jn/j\geq 1+(K-\varepsilon_jn)A_j-\varepsilon_jn/j$ if $K\ge\varepsilon_jn$, and the value of stopping is at most $1+(K+j)x+\varepsilon_j(nx+n/j)$. Hence the rule stops if
+\[ (1+\varepsilon_j)\,nx\ \le\ \bigl(n-1-j-\varepsilon_jn\bigr)A_j-2\varepsilon_jn/j . \]
+As $1/j\le2A_j$ and $(j+1)/n\le2\varepsilon_j$, this holds for $x\le A_j(1-C\varepsilon_j)$. If $K<\varepsilon_jn$, then $\varepsilon_j\ge c$ and the claim is empty for a large $C$.
+
+(b), (c) Let the player reject $x$ and use the rule of Lemma~\ref{L:rules}(a) for the last $j$ observations. The expected final rank is at most $\frac73+1+\E M(Y)\le\frac{10}3+(K+G_jn)\frac Cj+G_j\frac nj\le C(1+G_j)\frac nj$. An accepted $x$ satisfies $1+M(x)+jx\le C(1+G_j)n/j$. If $G_j\le\frac14$, the left side is at least $(n-1-\frac n4)x-\frac n{4j}$, and $n-1-\frac n4\ge\frac n4$. So $x\le C/j$, and $M(h_k)\le nh_k+\frac14(nh_k+\frac nj)\le Cn/j$. If $G_j>\frac14$ we use $jx\le C(1+G_j)n/j$, and $M(h_k)\le nh_k+G_j(nh_k+\frac nj)$.
+\end{proof}
+
+\begin{lemma}\label{L:surv} $s_j\le C\bigl(\frac{j+1}n\bigr)^2$ for $0\le j\le n-1$.\end{lemma}
+\begin{proof}
+Given $U_1,\dots,U_{k-1}$, the $k$th observation is rejected with probability $1-h_k$. By Lemma~\ref{L:thr}(a), for $j\ge1$, $1-h_k\le1-A_j(1-C\varepsilon_j)+A_j\1\{G_j>\varepsilon_j\}$, so that
+\[ s_{j-1}=\E[(1-h_k)\1_{S_j}]\le s_j\,\bigl(1-A_j(1-C\varepsilon_j)\bigr)+A_j\,\PP(G_j>\varepsilon_j). \]
+By Lemma~\ref{L:moser}, $A_j(1-C\varepsilon_j)\ge\frac2j(1-\delta_j)$ with $\delta_j=C\varepsilon_j+C\frac{\log(j+1)}j$, and $\sum_{j\le n}\delta_j/j\le C$ uniformly in $n$ ($\delta_j$ may exceed $1$). Also $A_j\le 2/j$. So the product of the factors from $i$ down to $j+1$ is at most $C(\frac{j+1}{i+1})^2$ (a negative factor may be replaced by $0$), and
+\[ s_j\le C\Bigl(\frac{j+1}n\Bigr)^2+\sum_{i=j+1}^{n-1}C\Bigl(\frac{j+1}i\Bigr)^2\frac1i\,C_4\Bigl(\frac in\Bigr)^4\le C\Bigl(\frac{j+1}n\Bigr)^2 .\qedhere\]
+\end{proof}
+
+\paragraph{The rule in the Poisson model.} As in \cite[Section 4]{G07} and \cite[Section 3.3]{GC}, cut the time into the slots $I_k=(\frac{k-1}n,\frac kn]$. Let $X_k$ be the smallest height of an atom in $I_k$. The $X_k$ are independent, exponential with mean $n$, and $U_k:=1-e^{-X_k/n}$ are independent uniform variables, with the same order. Given the $X_i$, the other atoms of slot $i$ form a Poisson process of intensity $1$ above $X_i$, independently for different $i$. Let $J\geq 2$ be a constant with $C/J\le\frac12$, $C$ from Lemma~\ref{L:thr}(b); we may assume $n>J$, since $V-v_n\leq V$. Put $H_k=-n\log(1-h_k)$. The rule $\rho$ acts as follows. At the beginning of slot $k$ it knows $U_1,\dots,U_{k-1}$. If $n-k\ge J$ and $h_k\le\frac12$, it accepts the first atom in the slot which is lower than $H_k$, if there is one. At the first $k=\kappa$ for which $n-k<J$ or $h_k>\frac12$, it switches to $\chi_4$, started at the time $\frac{\kappa-1}n$. For $k<\kappa$ the rule $\rho$ stops in slot $k$ iff $X_k<H_k$, that is, iff $\sigma$, applied to the $U_i$, stops at $k$.
+
+\paragraph{Loss before the switch.} Let $k<\kappa$ and suppose both rules stop at $k$. Let $\xi<H=H_k$ be the height selected by $\rho$, $N_i$ the number of atoms of slot $i$ below $H$. If $N_k=1$, then $\xi=X_k$. The rank of $U_k$ is $1+\sum_{i\ne k}\1\{X_i<X_k\}$. Let $N_i(\xi)$ be the number of atoms of slot $i$ below $\xi$. For $i\ne k$ we have $N_i(\xi)-\1\{X_i<X_k\}=(N_i(\xi)-1)^++\1\{X_k\le X_i<\xi\}$, and the last term vanishes if $N_k=1$. So the rank selected by $\rho$ exceeds that selected by $\sigma$ by at most
+\[ (N_k-1)+\sum_{i\ne k}(N_i-1)^++\1\{N_k\ge2\}\#\{i\ne k:X_i<H\}. \]
+On $S_{n-k}$ we estimate the conditional expectation, given $U_1,\dots,U_{k-1}$, of this excess multiplied by the indicator of $\{\sigma=k\}=\{N_k\ge1\}$. The event $S_{n-k}$, the threshold $h_k$ and $\kappa$ are functions of the minima only. Hence, given $U_1,\dots,U_{k-1}$, the other atoms of the slots $i<k$ are still Poisson above $X_i$, and the slots $i\ge k$ are independent of the past. Put $\mu=H/n\le2h$, $h=h_k$, $M=M(h)$. The slot $k$ is independent of the others, $\PP(N_k\ge1)=h$, $\E(N_k-1)^+\le\mu^2/2$ and $\PP(N_k\ge2)\le\mu^2/2$. For $i<k$ the mean of $(N_i-1)^+$ is at most $\mu\1\{U_i<h\}$, and for $i>k$ it is at most $\mu^2/2$. The number of $i\ne k$ with $X_i<H$ has mean at most $M+nh$. Together the expected excess is at most
+\[ \tfrac12\mu^2+h\bigl(M\mu+\tfrac12n\mu^2\bigr)+\tfrac12\mu^2(M+nh)\ \le\ Ch^2(1+M+nh). \]
+We sum over $k$, that is, over $j=n-k\ge J$. On $\{G_j\le\frac14\}$ the bound is deterministic and is multiplied by $\PP(S_j)=s_j$; on $\{G_j>\frac14\}$ we drop the indicator of $S_j$. On $\{G_j\le\frac14\}$ Lemma~\ref{L:thr}(b) gives $h^2(1+M+nh)\le C\frac1{j^2}\cdot\frac nj$. By Lemma~\ref{L:surv} the sum of these parts is at most
+\[ \sum_{j\ge1}\frac{Cn}{j^3}\Bigl(\frac{j+1}n\Bigr)^2\le\frac Cn\sum_{j=1}^n\frac1j\le C\frac{\log n}n . \]
+On $\{G_j>\frac14\}$ Lemma~\ref{L:thr}(c) gives $h^2(1+M+nh)\le CG_j^4\frac{n^2}{j^4}\cdot\frac{n^2}{j^2}$. By Lemma~\ref{L:conc} $\E[G_j^4;G_j>\frac14]\le Ce^{-cn/j}$. The sum of these parts is at most $\sum_j C\frac{n^4}{j^6}e^{-cn/j}\le\frac C{n^2}\sum_{j\le n}\bigl(\frac nj\bigr)^6e^{-cn/j}\le\frac Cn$.
+
+\paragraph{Loss after the switch.} On this event the loss of $\sigma$ is nonnegative, so it is enough to bound the loss of $\rho$. Let $j=n-\kappa$ and let $\zeta$ be the height selected by $\chi_4$. It is independent of the past, with $\E\zeta\le C\frac n{j+1}$, and the rank among the later atoms has a bounded mean. The number of past atoms below $z$ has, given $U_1,\dots,U_{\kappa-1}$, a mean at most $M(1-e^{-z/n})+z$. For $j\geq1$ this is at most $C(1+G_j)(z+\frac nj)$. So the expected loss after a switch, given the past, is at most $C(1+G_j)n/j$. A switch with $h_\kappa\le\frac12$ happens only at $j=J-1\ge1$; its contribution is at most
+\[ C\,\frac n{J-1}\,\E[(1+G_{J-1})\1_{S_{J-1}}]\le Cn\bigl(s_{J-1}+\E[G_{J-1};G_{J-1}>\tfrac14]\bigr)\le Cn(n^{-2}+e^{-cn})\le\frac Cn . \]
+A switch at $j=J-1$ with $h_\kappa>\frac12$ is covered by the same estimate. A switch at $j\ge J$ requires $h_k>\frac12$, hence $G_j>\frac14$ by the choice of $J$, and $G_j\ge cj^2/n$ by Lemma~\ref{L:thr}(c). As $\max(\frac14,\frac{cj^2}n)\cdot\frac nj\ge c\max(\frac nj,j)\ge c\sqrt n$, Lemma~\ref{L:conc} gives $\E[(1+G_j);G_j>\frac14,G_j\ge cj^2/n]\le Ce^{-c\sqrt n}$. The sum over $j$ of these contributions is at most $Cn^2e^{-c\sqrt n}\le C/n$.
+
+Adding everything, $V\le\E R_\rho\le v_n+C\frac{\log n}n$. This is the upper estimate of Theorem~\ref{T:rate}.
+
+\section{The optimal rule of the Poisson model at late times}
+Write $u=1-t$, $M_t(y)$ for the number of atoms before $t$ with height less than $y$, and
+\[ G_t=\sup_{y>0}\frac{|M_t(y)-ty|}{y+1/u},\qquad \delta(u)=u^{1/4}. \]
+By Lemma~\ref{L:conc} with $L=1/u$, $\PP(G_t>\delta(u))\le C_pu^p$.
+\begin{lemma}\label{L:pthr} There is a constant $C_1$ such that $|uH_t-2|\le C_1(G_t+u)$ whenever $G_t+u\le\frac14$. Moreover, whatever the past, an atom $(t,x)$ with $1+M_t(x)+ux>\frac{10}3+\E M_t(Y)$ is rejected, where $Y$ is the height selected by $\chi_2$ started at $t$, $\E Y=2/u$.\end{lemma}
+\begin{proof}
+Stopping at $(t,x)$ costs $1+M_t(x)+ux$. Rejecting and using $\chi_2$ costs at most $\frac73+1+\E M_t(Y)$; this is the second statement. If $G=G_t\le\frac14$ it is at most $\frac{10}3+\frac{2t}u+\frac{3G}u$, and stopping costs at least $1+(1-G)x-\frac Gu$. So $x$ is rejected if $(1-G)x>\frac2u+\frac13+\frac{4G}u$. This gives $uH_t\le2+C_1(G+u)$. Conversely, after a rejection the final rank is at least $1+M_t(Y')$, $Y'$ the selected height, $\E Y'\ge2/u$ by Lemma~\ref{L:moser}. As $t\ge\frac34>G$, the continuation costs at least $1+(t-G)\frac2u-\frac Gu$, and stopping at most $1+(1+G)x+\frac Gu$. So $x$ is accepted if $(1+G)x<\frac2u-2-\frac{4G}u$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{T:late}(a), first part, and upper bound in (b)] Since $G_t\to0$ in probability, $uH_t\to2$ in probability. Let $S(t)=\PP(\tau^*>t)$. The rule stops at rate $H_t$, so by Lemma~\ref{L:pthr}, for small $u$,
+\[ -S'(t)=\E[H_t;\tau^*>t]\ge\frac{2-2C_1\delta(u)}u\bigl(S(t)-\PP(G_t>\delta(u))\bigr)\ge\frac{2-2C_1\delta(u)}uS(t)-C u^3 . \]
+Here $\int_0^1\delta(u)\frac{du}u<\infty$, so $S(t)\le Cu^2$, as in Lemma~\ref{L:surv}.
+
+It remains to treat $H^\circ$. Let $D_t$ be the number of atoms $(s,y)$ with $s<t$, $y<H^\circ_s$, that is, of the atoms which are removed, and $M^\circ_t$ the counting function of the others. The proof of Lemma~\ref{L:pthr} uses the past only through its counting function. So it holds for $H^\circ$ with $G^\circ_t=\sup_y|M^\circ_t(y)-ty|/(y+\frac1u)\le G_t+uD_t$, and we have to show $uD_t\to0$ in probability. If $G_s\le\frac14$ and $r=1-s\le\frac14$, an $x$ that is accepted satisfies $1+M_s(x)-D_s+rx\le\frac{10}3+\E M_s(Y)\le\frac7r$, and $M_s(x)+rx\ge\frac34x-\frac1{4r}$. Hence $H^\circ_s\le\frac{10}r+\frac43D_s$. Let $\varepsilon>0$. By Lemma~\ref{L:conc}, used at a sequence of times as in the proof of Lemma~\ref{L:good} below, there is $s_0\ge\frac34$ such that $G_s\le\frac14$ for all $s\in(s_0,1)$ with probability at least $1-\varepsilon$. Let $T$ be the first $s>s_0$ with $G_s>\frac14$. $D_{s_0}$ is almost surely finite, because $H^\circ$ is nondecreasing and finite before time $1$ \cite[Lemma 9 and Proposition 10]{G07}. As $D$ has the compensator $\int H^\circ_s\,ds$, Gronwall's inequality gives $\E[D_{\min(t,T)}\mid D_{s_0}]\le e^{4/3}\bigl(D_{s_0}+10\log\frac1u\bigr)$. So $uD_t\to0$ in probability on $\{T=1\}$, and $\varepsilon$ is arbitrary.
+\end{proof}
+
+\paragraph{A good start.} Let $K_0=20$. For small $u_0=1-t_0$ consider the event
+\[ W_0=\{\tau^*>t_0,\ |M_{t_0}(y)-t_0y|\le K_0(1+y^{2/3})\ \text{for all }y>0\}. \]
+\begin{lemma}\label{L:start} There is $u^*>0$ such that $\PP(W_0)>0$ for $u_0\le u^*$.\end{lemma}
+\begin{proof}
+Given $u_0$ we choose $Y_0$ large and then $\eta>0$ small. Consider the following event. Before the time $\eta$ no atom has a height below $12$, and the atoms with height in $[12,Y_0]$ are such that $|M_\eta(y)-t_0y|\le13$ for $y\le Y_0$, and $M_\eta(y)\le y$ for these $y$ at all times up to $\eta$. Between $\eta$ and $t_0$ there is no atom below $Y_0$. The numbers $N'(y)=M_{t_0}(y)-M_{t_0}(Y_0)$, $y>Y_0$, satisfy $|N'(y)-t_0(y-Y_0)|\le7+7(y-Y_0)^{2/3}$, and $N'(y)\le1+(y-Y_0)$ holds for the atoms up to time $\eta$. This event has a positive probability. (For heights up to $Y_0$ prescribe, up to small displacements, one atom at each of the heights $12+k/t_0$, $k\ge1$. Then $t_0y-M_\eta(y)$ lies between $0$ and $12t_0+1<13$, and $M_\eta(y)\le y$. Above $Y_0$ the first bound holds with positive probability, because the fluctuations of a Poisson process are of smaller order than $y^{2/3}$ and a bounded initial piece can be prescribed; the second holds with a probability close to $1$ if $\eta$ is small.)
+
+On this event the second part of Lemma~\ref{L:pthr} shows that every atom is rejected up to the time $t_0$. At times $t\le\eta$, stopping costs at least $1+12(1-\eta)$. Rejecting costs at most $\frac{10}3+\E(Y+1)=\frac{13}3+\frac2{1-\eta}<7$. At times in $(\eta,t_0]$ an atom has $x\ge Y_0$ and stopping costs at least $M_t(Y_0)\ge t_0Y_0-13$. Rejecting costs at most $\frac{10}3+\E M_t(Y)$ with $M_t(y)\le y+20(1+y^{2/3})\leq 50(1+y)$, that is, at most $C/u_0$. This is smaller for large $Y_0$. Finally the bound in $W_0$ holds: the deviation is at most $13$ for $y\le Y_0$ and at most $13+7+7y^{2/3}$ above.
+\end{proof}
+
+Let $g(s)=\frac{2+2C_1\delta(1-s)}{1-s}$. For $t>t_0$ let $E_t$ be the event that there is no atom $(s,y)$ with $t_0<s<t$ and $y<g(s)$. Then
+\begin{equation}\label{e:E} \PP(E_t\mid W_0)=\exp\Bigl(-\int_{t_0}^tg\Bigr)\ge c\,(u/u_0)^2,\qquad u=1-t, \end{equation}
+because $\int\delta(u)\frac{du}u<\infty$; here $c$ does not depend on $u_0\le1$. Let $B_{(a,b)}$ be the event that $G_s>\delta(1-s)$ for some $s\in(a,b)$.
+\begin{lemma}\label{L:good} There are $u_1\le u^*$ and, for every $p$, constants $C_p$ such that for $u_0\le u_1$ and $t>t_0$ the following holds. Let $Q$ be the law of the atoms given $W_0$ and $E_t$; under $Q$ the atoms after $t_0$ form a Poisson process of unit intensity outside the region $\{t_0<s<t,\ y<g(s)\}$, independent of the past at $t_0$. Then $Q(B_{(t_0,t)})\le C_pu_0^p$. The same is true if in addition (i) the atoms $(s,y)$ with $t<s<1-u/2$, $y<\frac1{2u}$ are removed and $B_{(t_0,t)}$ is replaced by $B_{(t_0,1-u/2)}$, and (ii) in one set $D$, of the form of a time interval times $[a,a']$ of area at most $1$, contained in the region where the intensity is $1$, the number of atoms is conditioned to be at least $2$.\end{lemma}
+\begin{proof}
+Let $s\in(t_0,t)$ and $r=1-s$. Under $Q$ the numbers of the atoms with time in $(t_0,s)$ and height below $y$ form in $y$ a Poisson process with rate at most $1$, whose mean differs from $(s-t_0)y$ by at most $\int_{t_0}^sg\le C\log\frac1r$. By the definition of $W_0$, hence,
+\[ |M_s(y)-sy|\le K_0(1+y^{2/3})+C\log\tfrac1r+|N(y)-\E N(y)| . \]
+The first term is at most $\frac14\delta(r)(y+\frac1r)$ if $r$ is small. Indeed, for $y\le1/r$ it is at most $2K_0r^{-2/3}$ and $\delta(r)/r=r^{-3/4}$. For $y>1/r$ we have $\delta(r)y=r^{1/4}y^{1/3}y^{2/3}\ge r^{-1/12}y^{2/3}$. The second term is also at most $\frac14\frac{\delta(r)}r$ for small $r$. By Lemma~\ref{L:conc} the third is at most $\frac18\delta(r)(y+\frac1r)$ for all $y$ except with probability $C_pr^p$. So $G_s\le\frac78\delta(r)$ with this exception. To get all $s$ at once, use times $s_i$ with steps $s_{i+1}-s_i=c\,r_i$, $r_i=1-s_i$, and a small $c$. Between two of them $M_s(y)$ is monotone in $s$, and $sy$ changes by at most $c\,r_iy\le c\,\delta(r_i)y$; so $G_s\le\delta(r)$ follows for all $s$. For $r\in(2^{-m-1},2^{-m}]$ at most $C$ such times are needed. The sum of $C_pr_i^p$ over all these times is at most $C_pu_0^p$.
+
+(i) The removed region has area at most $\frac u2\cdot\frac1{2u}=\frac14$, and changes the means by at most $\frac14$. (ii) Conditioning a Poisson variable of mean at most $1$ to be at least $2$ makes it stochastically at most $2$ plus a Poisson variable of mean $1$. Before the conditioning its mean was at most $1$. So all counts change by at most this amount and the means by at most $1$, which together exceeds $\frac18\delta(r)/r$ for some $r\le u_0$ only with probability $C_pu_0^p$.
+\end{proof}
+
+\begin{proof}[End of the proof of Theorem~\ref{T:late}] Let $p_0=e^{-1/4}(1-e^{-1/2})$. Fix $u_0\le u_1$ once and for all, so small that $\delta(u)+u\le\frac14$, $u\le\delta(u)\le\frac1{24}$ and $2C_1\delta(u)\le\frac12$ for $u\le u_0$, and that the probabilities in Lemma~\ref{L:good} are at most $p_0/2<\frac14$. On $W_0\cap E_t\cap B_{(t_0,t)}^c$ we have $H_s\le g(s)$ for $t_0<s<t$ by Lemma~\ref{L:pthr}, and no atom lies below $g$, so $\tau^*>t$. With (\ref{e:E}), $\PP(\tau^*>t)\ge\frac34c\,\PP(W_0)u^2/u_0^2$. This is (b). Then $\PP(G_t>\delta(u)\mid\tau^*>t)\le C_3u^3/(cu^2)\to0$, which is the conditional statement in (a). For (c) we use the proof of the lower estimate below. That proof uses only Lemmas~\ref{L:pthr}, \ref{L:start}, \ref{L:good}, (\ref{e:E}) and the choice of $u_0$, and not the present statement; the number $m_1$, defined there, depends on $u_0$ only. Without the event $\mathcal D_i$ it shows, for $u_m=2^{-m}u_0$ and every $m\ge m_1$, that with probability at least $cu_m^2$ the rule selects a height $\xi\ge\frac1{2u_m}$ at a time when $G\le\delta$; the rank is then larger than $M_{\tau^*}(\xi)\ge c_1/u_m$. For large $r$ take the largest $m$ with $c_1/u_m\le2r$; then $c_1/u_m>r$ and $u_m\ge c/r$. For the other $r$ use that $\PP(R>r)$ is nonincreasing and positive.
+\end{proof}
+
+\section{The lower estimate}
+\paragraph{From the Poisson model to $n$ observations {\normalfont(\cite[Section 5]{GC})}.} With the slots $I_k$ and the minima $X_k$ as above, consider the following rule for $X_1,\dots,X_n$. The player generates the other atoms of slot $k$ from their conditional law given $X_k$, and selects $X_k$ if $\tau^*$ stops in slot $k$, at a height $\xi\ge X_k$. The rank of $X_k$ is at most $1+\sum_{i\ne k}\1\{N_i(\xi)\ge1\}$, $N_i(\xi)$ the number of atoms of slot $i$ below $\xi$, and the rank of $\xi$ in the Poisson model is at least $1+\sum_{i\ne k}N_i(\xi)$. Randomisation does not help, so
+\begin{equation}\label{e:D} v_n\le V-\E D,\qquad D=\sum_{i\ne k}(N_i(\xi)-1)^+ . \end{equation}
+In \cite{GC} the slots $i>k$ are used, which gives the order $1/n$. The larger part comes from the slots before $k$.
+
+\paragraph{Estimate of $\E D$.} Let $u_0$ and $p_0$ be fixed as above. Let $a=\sup\{g(s):t_0\le s\le t_0+\frac{u_0}2\}$. For $m\ge1$ let $u_m=2^{-m}u_0$ and $t_m=1-u_m$. We consider the $m\ge m_1$ with $u_m\ge n^{-1/2}$, where $m_1$ is such that $\frac1{2u_m}\ge2a$ for $m\ge m_1$. The number of these $m$ is at least $c\log n$ for large $n$.
+
+Fix $m$ and a slot $i$ contained in $(t_0,t_0+\frac{u_0}2)$; there are at least $cn$ such slots. Let $D_i=I_i\times[a,\frac1{2u_m}]$ and $\mathcal D_i=\{D_i\text{ contains at least two atoms}\}$. The area of $D_i$ is $\mu\in[\frac1{4nu_m},\frac1{2nu_m}]$, so $\mu\le1$, and $D_i$ lies above the curve $g$. Hence $\PP(\mathcal D_i\mid W_0,E_{t_m})\ge c\mu^2\ge\frac c{n^2u_m^2}$. Let $F_m$ be the event that in the time interval $(t_m,t_{m+1})$ there is no atom of height below $\frac1{2u_m}$ and at least one atom with height in $[\frac1{2u_m},\frac3{2u_m}]$. The interval has length $u_m/2$, so $\PP(F_m)=e^{-1/4}(1-e^{-1/2})=p_0$, independently of $W_0,E_{t_m},\mathcal D_i$.
+
+On $W_0\cap E_{t_m}\cap\mathcal D_i\cap F_m\cap B_{(t_0,t_{m+1})}^c$ the rule $\tau^*$ does not stop before $t_m$. In $(t_m,t_{m+1})$ we have $H_s\ge\frac{2-2C_1\delta}{1-s}\ge\frac3{2u_m}$, so the rule stops there, at an atom of height $\xi\ge\frac1{2u_m}$. The slot $i$ is before the slot of $\tau^*$ and contributes at least $1$ to $D$. By Lemma~\ref{L:good}, applied with $t=t_m$ and both modifications, $\PP(B_{(t_0,t_{m+1})}\cap F_m\mid W_0,E_{t_m},\mathcal D_i)\le\PP(B_{(t_0,t_{m+1})}\mid W_0,E_{t_m},\mathcal D_i,\text{no atom below }\tfrac1{2u_m}\text{ in }(t_m,t_{m+1}))\,e^{-1/4}\le\frac{p_0}2$. So
+\[ \E\bigl[D;\,t_m<\tau^*<t_{m+1}\bigr]\ \ge\ \sum_i\PP(W_0)\,\PP(E_{t_m}\mid W_0)\,\PP(\mathcal D_i\mid W_0,E_{t_m})\,\frac{p_0}2\ \ge\ cn\cdot cu_m^2\cdot\frac c{n^2u_m^2}=\frac cn . \]
+The events $\{t_m<\tau^*<t_{m+1}\}$ are disjoint. Summing over $m$ gives $\E D\ge c\frac{\log n}n$ for $n\ge n_0$. For $2\le n<n_0$ we have $V-v_n>0$. This proves the lower estimate of Theorem~\ref{T:rate}.\qed
+
+\begin{remark} We expect that $n(V-v_n)/\log n$ has a limit, equal to $2\lim(1-t)^{-2}\PP(\tau^*>t)$ according to a heuristic calculation; the numbers above suggest a value of the order of $2$. We have not proved this.\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{BF} F.~T.~Bruss, T.~S.~Ferguson, Minimizing the expected rank with full information, \emph{J. Appl. Probab.} 30 (1993), 616--626.
+\bibitem{G07} A.~Gnedin, Optimal stopping with rank-dependent loss, \emph{J. Appl. Probab.} 44 (2007), 996--1011, arXiv:0705.2976.
+\bibitem{GC} A.~Gnedin, M.~C.~S.~Carreira, Robbins' minimum rank problem, arXiv:2612.20230 (2026).
+\end{thebibliography}
+\end{document}
