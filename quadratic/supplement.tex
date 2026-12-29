@@ -1,0 +1,63 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}\usepackage[hidelinks]{hyperref}\usepackage[margin=2.6cm]{geometry}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}\newcommand{\1}{\mathbf 1}
+\input{numbers.tex}
+\title{Supplement: a lower bound from the linear problem}\author{Hugo Moriceau\thanks{Work directed by the author and carried out with the help of an AI system (Claude, Anthropic) for the mathematics, the programs and the text. Not peer reviewed.}}\date{December 2026}
+\begin{document}\maketitle
+Notation and equation (1) are those of the main note: the mean loss of selecting an atom of level $z$ with $j$ past atoms below it is
+\begin{equation}\label{C} C(j,z)=x^2+z+\beta x+\gamma,\qquad x=j+z.\end{equation}
+This bound is weaker than the one in the main note.
+\section{First lower bound, from the linear problem}
+\subsection{Reduction}
+Let $V_1$ be the least expected rank and $\lambda\ge0$. Then $\E c(R)=\lambda\E R+\E f(R)$, $f(r)=c(r)-\lambda r$, so
+\begin{equation}\label{red} V\ge\lambda V_1+D,\qquad D=\inf\E f(R). \end{equation}
+For $\lambda=6$ with $r(r+1)$ and $\lambda=5$ with $r^2$ the remainder is the same, $f(r)=r^2-5r$, so one computation serves both. ($f\geq-6$ on the integers gives at once $V_2\ge6V_1-6$, $W_2\ge5V_1-6$: $7.8198$ and $5.5165$.) These multipliers were the best of those tried.
+
+$D$ is the value of a stopping problem with observed configuration $\omega$ of past levels; its value function $v(\omega)$ does not depend on time. In this section $C(j,z)$ is \eqref{C} with $\beta-\lambda$, $\gamma-\lambda$ in place of $\beta$, $\gamma$, and $0\le\lambda\le\beta+3$. We construct $u\le v$; $D=v(\emptyset)\geq u(\emptyset)$. Assume $f(r+1)\ge f(r)$ for $r\ge N+1$. \emph{$f$ is not monotone for small $r$}, so atoms cannot be deleted freely.
+\subsection{Functions on nodes}
+Let $0=x_0<x_1<\dots<x_M=W$, $x_k=Wq_*^{M-k}$. A list $c$ is a multiset of at most $N$ nodes. For a function $U$ of lists let
+\[ u(\omega)=\E\,U(\mathbf c(\omega)), \]
+where only the atoms of $\omega$ in $[0,W]$, and of these only the $N$ lowest, are kept, and each atom in $(x_{k-1},x_k]$ is moved, independently, to $x_{k-1}$ or $x_k$ with its mean preserved. In a step the coordinates are $y$ and $v$ as in Section 3, $q=1-v$, and the nodes are fixed in $y$. If $u\leq v$ at the end of a substep and
+\begin{equation}\label{sub} -\partial_vu\le\int_0^\infty\bigl[\min\bigl(C(j_\omega(y),qy),u(\omega+y)\bigr)-u(\omega)\bigr]dy \end{equation}
+then $u\le v$ on the substep ($u$ is bounded, and $f$ is bounded below; optional stopping).
+\begin{lemma}[truncation]\label{L:trunc} If $C(j,qW)\ge U(c)$ for all lists $c$ of $j$ atoms and $qW\ge\lambda-\beta$, it is enough to prove \eqref{sub} for $\omega$ with at most $N$ atoms, all in $[0,W]$, and with $\int_0^W$.\end{lemma}
+\begin{proof} $u(\omega+y)$ and $u(\omega)$ depend only on the kept atoms. For $y>W$, $u(\omega+y)=u(\omega)$, and $C(j_\omega(y),qy)\geq C(j,qW)\ge U(c)$ for each list $c$ of the kept atoms, because $C(j,z)$ increases in both variables where $2(j+z)+\beta-\lambda\geq0$. For $y\le W$ the deleted atoms below $y$ are present only if the $N$ kept ones are below $y$ as well, and $j\mapsto C(j,z)=\E f(1+j+\Lambda)$ is nondecreasing for $j\ge N$.\end{proof}
+\begin{lemma}[overflow]\label{L:over} For a list $c$ of $N+1$ nodes with top node $k$, $b$ atoms on it and $a$ on node $k-1$, let $c'$ be $c$ without one atom of the top node, $c''$ be $c'$ with one atom raised from $k-1$ to $k$ (if $a>0$), and $U(c):=\min_{0\le t\le a/(a+b)}[(1-t)U(c')+tU(c'')]$. Then $u(\omega')\ge\E U(\mathbf c(\omega'))$ for $\omega'$ with $N+1$ atoms, all moved to nodes.\end{lemma}
+\begin{proof} The highest atom $y^*$ of $\omega'$ is to be deleted. If all atoms of its cell $(x_{k-1},x_k]$ go down, $y^*$ is on the top node of the list, and $c'$ is right. Otherwise $k$ is the top node; if $y^*$ is on it the result is $c'$, if $y^*$ is on $k-1$ it is $c''$. Given the list and the origin of the atoms, let $i$ of the $m=i+b$ atoms of the cell be on $k-1$. $y^*$ has the least odds of going down, so the conditional probability that it is among the $i$ is at most $i/m\le a/(a+b)$.\end{proof}
+\subsection{One cell}
+Fix $\omega$ (at most $N$ atoms), a cell $I=(x_{k-1},x_k]$ of width $h$ and $q$. Let $\mathcal G$ contain the choices of all atoms not in $I$. Given $\mathcal G$ the following are fixed: the number $p$ of atoms on nodes below $k-1$, the number $n$ of atoms on the nodes $k-1,k$, among them $n_1$ from the cell below $I$, and those above. Let $N_y$ be the number of atoms of $\omega$ in $I$ below $y$, and $A$ the number of the atoms of $I$ that go down. Then $j_\omega(y)=p+n_1+N_y$, and the list has $a=n_1+A$ atoms on $k-1$. For $l=0,\dots,n+1$ let $U_l$ be the value of the list with one more atom of which $l$ of the $n+1$ are on $k-1$, $\underline U,\overline U$ the least and the largest. $\min$ being concave, $\int_I\min(C,u(\omega+y))dy\ge\E\int_I\min\bigl(C(p+n_1+N_y,qy),\E[U\mid\mathcal G]\bigr)dy$.
+\begin{lemma}\label{L:cell} Given $\mathcal G$, $\int_I\min(\dots)dy\ge\E[\Phi\mid\mathcal G]$ with $\Phi$ depending on the list only:
+\begin{enumerate}\itemsep1pt
+\item[(0)] $n=0$: $\Phi=\int_I\min(\tilde C(p,y),\ \text{linear interpolation of }U_{1},U_0)\,dy$, $\tilde C(j,\cdot)\le C(j,q\,\cdot)$ the tangent at the middle of $I$.
+\item[(i)] if $C(j,qy)\le\underline U$ for $y\in I$, $p\le j\le p+n$: $\Phi=\int_I\tilde C(p+a,y)dy$.
+\item[(ii)] if $C(j,qy)\ge\overline U$ for the same $y,j$: $\Phi=\frac h2(U_{a+1}+U_a)$.
+\item[(iii)] $n=1$: $\Phi=\int_I\min(\tilde C(p+a,y),\underline U)dy-Sh^2/8$, $S$ the largest positive slope of $C(p,q\,\cdot)$ plus the largest negative slope of $C(p+1,q\,\cdot)$.
+\item[(iv)] $n\ge2$: $\Phi=hG(a)$, $G$ the largest convex function on $\{0,\dots,n\}$ below $l\mapsto\min(\min_{y\in I}C(p+l,qy),\underline U)$.
+\end{enumerate}\end{lemma}
+\begin{proof} Let $y$ be uniform on $I$. An atom at $y_i\in I$ lies below $y$ with probability $(x_k-y_i)/h$, which is its probability of going down. So $N_y$ is a sum of comonotone indicators, $A$ of independent ones with the same means, and $\E\psi(N_y)\ge\E\psi(A)$ for convex $\psi$.
+(0) is clear, since then $\omega$ has no atom in $I$ and $a=0$. (ii) is an equality: the new atom goes down with probability $1/2$, independently of $A$. (iv): $\E G(n_1+N_y)\ge\E G(n_1+A)$. (i): $C(j,z)$ is $j^2+2jz$ plus a linear function of $j$ and a function of $z$. $\E N_y^2\ge\E A^2$; $N_y$ and $y$ are both increasing in $y$, so $\E N_yy\ge\E A\,\E y$; the function of $z$ is convex. (iii): if the atom is not from $I$, $j_\omega(y)=p+a$. If it is, at $y_1$, let $\varphi_l(y)=\min(C(p+l,qy),\underline U)$, $\psi=\varphi_1-\varphi_0$ and $\pi=(x_k-y_1)/h$. The difference between the true integral and $\E\int\varphi_A$ is $\int_{y_1}^{x_k}\psi-\pi\int_I\psi$. As $\psi(y)+Sy$ is nondecreasing, this is at least $-S\pi(1-\pi)h^2/2\ge-Sh^2/8$.\end{proof}
+\subsection{Time}
+In a substep of length $d$ let $r\in[0,d]$ be the time to its end. $C(j,qy)$ is quadratic in $q$ with leading coefficient $y^2$, so it is at least its chord in $r$ minus $y^2d^2/4$. With $C$ replaced by this chord, and the same choice of (0)--(iv) at both ends (tested at both ends, in (ii) also crosswise), let $H_r(X)(c)$ be the sum of the $\Phi$ minus $WX(c)$ for the list values $X$. The proof of Lemma \ref{L:cell} applies for every $r$ between (in (iii) the chord correction adds at most $yd^2/2$ to a negative slope of $C(p+1,q\,\cdot)$; that slope is $q(2(p+1+qy)+\beta-\lambda+1)\ge2q^2y>yd^2/2$ as $\lambda\le\beta+3$, so there is no negative slope), and all the $\Phi$ are concave in the data, so if $X_r$ is affine in $r$, \eqref{sub} at time $r$ for $X_r$ has a right side at least $\E[(1-\frac rd)h_0+\frac rdh_1]$, $h_0=H_0(X_0)$, $h_1=H_d(X_d)$.
+\begin{lemma}\label{L:time} Let $U$ be the values at $r=0$, $Q$ any list function, $h_0=H_0(U)$, $h_1=H_d(Q)$, $P=U+\frac d2(h_0+h_1)$, $E=\frac d8(h_1-h_0)$, $\mathcal M(c)=\sum_kh_k\max E^+(c+x_{k-1}\text{ or }c+x_k)+WE^-(c)$, and $\theta\geq0$ a constant with $Q-\theta\le P-d\mathcal M$. Then $Q-\theta$ gives a lower bound at $r=d$.\end{lemma}
+\begin{proof} Let $X_r=U+\frac rd(Q-U)$ and $Z_r=X_r-\frac rd\theta-\frac{4r(d-r)}{d^2}E$. Then
+\[ Z_r'=\tfrac1d(Q-\theta-U)-\tfrac{h_1-h_0}{2}+\tfrac rd(h_1-h_0)\le(1-\tfrac rd)h_0+\tfrac rdh_1-\mathcal M. \]
+Subtracting a constant from $u$ does not lower the right side of \eqref{sub} restricted to $[0,W]$. Subtracting $\E E(\mathbf c)\cdot s$, $0\le s\le1$, lowers it at most by $\E\mathcal M$. The condition of Lemma \ref{L:trunc} is needed for $Z_r\le X_r+\max E^-$; the program tests it with this margin. So $Z_r$ satisfies \eqref{sub}; $Z_0=U$, $Z_d=Q-\theta$.\end{proof}
+\begin{lemma}[step boundary] Let $U$ be a list function giving a lower bound at the start of a step (in levels). For the end of the previous step, in the coordinates $y$, the list function $U^-$ is a lower bound, where in the list every node $x_k$, $k\ge2$, becomes $x_{k-1}$, $x_1$ becomes $x_0$ with probability $1-q_*$ and stays $x_1$ with probability $q_*$, and $U^-$ is the mean of the least value of $U$ over all ways to add at most $N-|c|$ atoms on the nodes $x_{M-1},x_M$.\end{lemma}
+\begin{proof} The level is $q_*y$. Moving to nodes commutes with this map: on $(x_{k-1},x_k]$ for $k\ge2$ the image is a cell with ends the images of the ends, and on $(0,x_1]$ the mean is preserved. Atoms with $y\in(W,W/q_*]$ are not in the list but have levels in the top cell $(x_{M-1},W]$; they are the highest, at most $N-|c|$ of them are kept, and each goes to one of the two nodes.\end{proof}
+(The last minimum is needed because $f$ is not monotone. An earlier version of our program omitted it; the effect was about $0.003$.)
+
+\emph{Start.} The atom selected has a level (in the present scale) not below $\xi$, the lowest later atom, an exponential variable of mean $1$. So $v(\omega)\ge\E\min_{r>J}f(r)$, $J=\#\{x\in\omega:x<\xi\}$. This is nondecreasing in the set of atoms and decreasing in their positions, so its values with each atom moved up by one further node define a list function below $v$. Every later iterate is a valid lower bound, and the iteration may be stopped at any time.
+\begin{theorem}\label{T:lo} $D\ge\DD$ for $f(r)=r^2-5r$. Hence $V_2\ge6V_1+D$ and $W_2\ge5V_1+D$, and with the lower bounds of $V_1$ quoted in Section 1:
+\begin{center}\begin{tabular}{lccc}\toprule bound of $V_1$ used & \cite{B}: $2.303310$ & \cite{S}: $2.303101$ & \cite{GC}: $2.2202$\\\midrule $V_2>$ & $\LBa$ & $\LBSa$ & $\LBGa$\\ $W_2>$ & $\LBb$ & $\LBSb$ & $\LBGb$\\\bottomrule\end{tabular}\end{center}\end{theorem}
+The program is \texttt{low4.c}; all operations are rounded so that the result is a lower bound. \LOPAR
+
+\begin{thebibliography}{9}\small
+\bibitem{G07} A.~Gnedin, Optimal stopping with rank-dependent loss, \emph{J. Appl. Probab.} 44 (2007), 996--1011, arXiv:0705.2976.
+\bibitem{GC} A.~Gnedin and M.~C.~S.~Carreira, arXiv:2612.20230 (2026).
+\bibitem{B} E.~Boguslavskaya, hexagon:2612.07943 (2026), not refereed.
+\bibitem{S} sinana, Zenodo 25266731 (2026), not refereed.
+\bibitem{GM} A.~Goldenshluger and Y.~Malinovsky, arXiv:2610.33701 (2026).
+\bibitem{BF} F.~T.~Bruss, What is known about Robbins' problem?, \emph{J. Appl. Probab.} 42 (2005), 108--120.
+\end{thebibliography}
+\end{document}

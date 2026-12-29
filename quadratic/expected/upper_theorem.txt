@@ -1,0 +1,2 @@
+loss r^2 K 17 N 10 W 0x1.199999999999ap+2 nsub 4 steps 44 states 13123110 :  bound 9.7894807397  (0x1.39436d1cb01d2p+3)
+loss r(r+1) K 17 N 10 W 0x1.199999999999ap+2 nsub 4 steps 44 states 13123110 :  bound 12.2604080867  (0x1.88554356f59a4p+3)

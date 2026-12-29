@@ -1,10 +1,29 @@
-# Robbins' problem: three computations of bounds for V
+# Robbins' problem: bounds for the linear loss and for quadratic losses
 
-> **Correction, 27 December 2026.** An earlier version of this page presented these bounds as improvements on the best ones known to us. They are not records. Better deterministic bounds were already public: 2.303101 < V < 2.307162 (sinana, 16 December) and 2.303310 < V < 2.307045 (Boguslavskaya, 25–26 December), and a much narrower statistical interval (sinana). What remains here is the methods and their programs. We thank Alexander Gnedin for pointing us to this work.
+> **Correction, 27 December 2026.** An earlier version of this page presented the bounds for the loss r as improvements on the best ones known to us. They are not records. Better deterministic bounds were already public: 2.303101 < V < 2.307162 (sinana, 16 December) and 2.303310 < V < 2.307045 (Boguslavskaya, 25–26 December), and a much narrower statistical interval (sinana). What remains here is the methods and their programs. We thank Alexander Gnedin for pointing us to this work.
 
 Robbins' problem asks for the least expected rank V that can be achieved when selecting online one of n i.i.d. uniform observations, as n → ∞. Neither the optimal rule nor V is known.
 
-This repository has three separate results.
+## Losses r(r+1) and r² (new, 29 December 2026)
+
+Here the observations are seen, and the cost is a function of the final rank r of the selected one. V is the limiting least expected cost.
+
+| loss | proved lower bound | proved upper bound | best hyperbolic threshold b/(1−t) | best nonrandom curve (numerical) |
+|---|---|---|---|---|
+| r(r+1) | 10.7602 | 12.2605 | 12.7409 | 12.398 |
+| r² | 8.4434 | 9.7895 | 10.1995 | 9.914 |
+
+"Proved" means computer-assisted, with directed rounding. We found no earlier published bounds for these two values with observable scores. The lower bounds are the weaker side: simulated rules reach about 12.17 and 9.72.
+
+- [quadratic/](quadratic/): paper, supplement, programs, expected output.
+- [convergence/](convergence/): for all losses of at most power growth, V is the common limit of two values given by finite dynamic programs, with an error of order √(log n / n). The rate for the loss r, and the construction, are due to Gnedin & Carreira; the cells go back to Prellberg and to Brice, Bruss, Majumdar & Raskin. This is a theorem of convergence and does not give better numbers.
+- [nonrandom/](nonrandom/): numerical estimates of the best nonrandom threshold curves.
+
+These papers were checked with the AI system that helped to write them, not yet by a mathematician.
+
+## The loss r
+
+For the classical problem this repository has three separate results.
 
 **1. Upper bound V < 2.31294, without simulation.** It is the expected rank of an explicit rule that remembers up to eight rejected observations by bins, bounded by a deterministic recursion. It is below the 2.313633 of Gnedin & Carreira, but above the later bounds in the table. The computation uses directed rounding throughout, with constants enclosed in ball arithmetic (Arb): [paper/upper_bound.pdf](paper/upper_bound.pdf).
 
@@ -81,6 +100,7 @@ clang -O2 -ffp-contract=off -o src/slab_test src/slab_test.c -lm && python src/t
 ```
 
 ## Contents
+- `quadratic/`, `convergence/`, `nonrandom/`: losses r(r+1), r² and general losses
 - `paper/`: the note (TeX, PDF)
 - `upper/`: deterministic upper bound, second implementation, simulation of the rule
 - `lower/`: cell bounds for the lower bound, logs of the reported run; `lower/interval/`: the same with directed rounding

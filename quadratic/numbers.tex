@@ -1,0 +1,33 @@
+% written by fill.py
+\newcommand{\UBa}{12.2605}
+\newcommand{\UBb}{9.7895}
+\newcommand{\DD}{-4.460938}
+\newcommand{\LBa}{9.3589}
+\newcommand{\LBb}{7.0556}
+\newcommand{\LBSa}{9.3576}
+\newcommand{\LBSb}{7.0545}
+\newcommand{\LBGa}{8.8602}
+\newcommand{\LBGb}{6.6400}
+\newcommand{\ESTa}{12.17}
+\newcommand{\ESTb}{9.72}
+\newcommand{\LBTa}{10.7602}
+\newcommand{\LBTb}{8.4434}
+\newcommand{\UPPAR}{With $K=17$, $N=10$, $W=4.4$, $q_*=942/1024$, 4 substeps, 44 steps (13123110 states), constant levels $2.4,\dots,3.6$ and eleven rising exits from $1.8$--$3.0$ to $3.0$--$3.3$ (rate $1.5$ in log-time), it returns $12.2604080867$ for $r(r+1)$ and $9.7894807397$ for $r^2$. Smaller runs for $r(r+1)$: $12.2993$ ($N=4$), $12.2829$ ($N=6$), both with $K=14$.}
+\newcommand{\LOPAR}{With $M=20$, $N=8$, $W=6.5$, $q_*=820/1024$, 28 substeps, it returns $D\ge-4.46093764$ after 34 steps (4292145 states).}
+\newcommand{\CHECKS}{These support the programs and are not part of the proof.
+\begin{itemize}\itemsep1pt
+\item Upper bound, second program written separately (quadrature from the definition, Runge--Kutta, bisection for the cuts; constant exits only), approximations: $12.38458$ against the bound $12.38582$ for $r(r+1)$, $9.89868$ against $9.90001$ for $r^2$ ($K=4$, $N=3$).
+\item Simulation ($K=8$, $N=4$, constant exits, $6\cdot10^7$ paths each). $r(r+1)$: bound $12.32480$, fictitious model $12.32563\pm0.00148$, real rule $12.31513\pm0.00147$. $r^2$: $9.84582$, $9.84495\pm0.00134$, $9.83830\pm0.00134$.
+\item All roundings upwards and all downwards differ by about $10^{-10}$ in a small case of the upper bound. The rising exits agree with quadrature from the definition (to about $10^{-6}$ in $J$).
+\item Proof and programs were read in a separate review with the AI system, which was not given our opinion of them. It found no error invalidating the upper bound. This is not a human review.
+\end{itemize}}
+\newcommand{\STAT}{Consider the rule which sees all past levels below $12$ and accepts an atom iff its mean loss is below a function of the losses $Y_b$ of the exits and of a few sums over the past levels, with five fitted coefficients (at log-time $4$ it switches to the best of six exits). By simulation ($1.5\cdot10^8$ paths, fresh seeds, a memoryless rule as control variate) its loss is $12.168\pm0.005$ for $r(r+1)$ and $9.716\pm0.005$ for $r^2$ (standard errors). The best memoryless rules of the form $a-be^{-ku}$ that we found have $12.399$ and $9.916$ (floating point). Statistically these are upper estimates: $V_2$ and $W_2$ should lie at or slightly below $12.17$ and $9.72$, inside the proved intervals and much closer to the upper ends.}
+\newcommand{\TWOPAR}{For $r(r+1)$, with $K=28$, $N=7$, $W=5$, $\mathrm{rnum}=938$, $\delta_0=0.8$, $p=0.85$, 57 steps, 5 substeps (8347680 lists), it returns $10.76023779$; for $r^2$, with $K=28$, $N=7$, $W=5$, $\mathrm{rnum}=938$, $\delta_0=0.9$, $p=0.85$, 57 steps, 5 substeps (8347680 lists), $8.44344705$. (The centres are $11.230806$ and $8.822392$.) A small run for $r(r+1)$ ($K=14$, $N=5$, $W=4.5$, $\mathrm{rnum}=870$, $\delta_0=1$, $p=0.85$, 6 substeps) gives $9.9673$.}
+\newcommand{\CHECKSTWO}{For Section \ref{S:two}:
+\begin{itemize}\itemsep1pt
+\item A separate program (\texttt{check11.py}) solves the modified problem for $N=2$ on a grid of positions, for sampled $B_j$, and compares conditional means, norms and minima with $h,g,u,R,L$ for all lists and steps. In 11 parameter sets there is no violation beyond the error of its grid (seen in one set, and falling as the grid is refined). It found one serious error in an earlier version of the program.
+\item A third program (\texttt{direct.py}), written from the text of this section only, solves the modified problem for $N=1,2$ with positions on a grid and sampled batches. In six small cases its value of $\E v$ lies in the interval $[h-g,h+u]$ of the program.
+\item Simulation of the modified problem (\texttt{sim12.cpp}, $2\cdot10^6$ paths each), the player using the table $h$; so the results estimate upper bounds of $\E v$. $r(r+1)$: bound $5.807$, centre $5.850$, simulated $5.868\pm0.007$ ($N=3$); $7.970$, $8.020$, $8.031\pm0.011$ ($N=5$). $r^2$: $4.831$, $4.893$, $4.896\pm0.009$; $5.889$, $5.935$, $5.951\pm0.008$. With the weights of the final runs the variance is too large for a useful test.
+\item A separate review with the AI system read the section and the program, without the numbers of Theorem \ref{T:two}. It tested the lemmas on random cases, single substeps, and the whole modified problem for $N\le3$ by its own programs. It found no error invalidating the bound, and two gaps (selections above $W$ given the $B_j$; the size of the deviations in Lemma \ref{L:mean}(a)); both are repaired and it confirmed the repairs. Another such review read the certified program \texttt{low13.cpp} in the same way. It found one gap (the quotient $\theta$ when $\bar V-\delta$ crosses $l$, see (i)); it is repaired, and the runs quoted in Theorem \ref{T:two} were made after this. These are not human reviews.
+\item The functions of \texttt{low13.cpp} were compared with ball arithmetic (Arb) on about $3000$ random inputs each. Six programs with a wrong sign in an error term were all detected by comparison with an earlier program.
+\end{itemize}}

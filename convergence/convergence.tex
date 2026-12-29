@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs}\usepackage[hidelinks]{hyperref}\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}\newcommand{\1}{\mathbf 1}\newcommand{\Poi}{\mathrm{Poi}}\newcommand{\Bin}{\mathrm{Bin}}\newcommand{\cC}{\mathcal C}
+\title{Finite computations that converge to the value of Robbins' problem\\ with a rank-dependent loss}
+\author{Hugo Moriceau\thanks{This work was directed by the author and carried out with the help of an AI system (Claude, Anthropic) for the mathematics, the programs and the text. Not peer reviewed.}}\date{29 December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Let $V$ be the least expected value of $c(R)$ in the planar Poisson model of Robbins' problem with full information, $R$ the final rank of the selected atom. For losses $c$ of at most power growth we prove that $V$ is the common limit of two values $L\le U$, each given by a finite dynamic program on lists of counts. $L$ is a lower bound of $V$; $U$ is an upper bound up to an error of order $\sqrt{\log n/n}$, with a constant that we do not compute, if $n$ atoms are remembered. For the linear loss the rate is due to Gnedin and Carreira, whose construction we extend. It follows that rules with a finite memory come arbitrarily close to the optimum, and that the family of rules behind our numerical upper bounds has infimum $V$. The programs of the theorem are not efficient; it is a statement of convergence, not a way to better numbers.
+\end{abstract}
+
+\section{Setting and results}
+Atoms $(t,x)$, $0<t<1$, $x>0$, form a Poisson process of unit intensity and are observed in the order of $t$. Selecting an atom costs $c(R)$, where $R$ is its rank by height $x$ among all atoms, past and future. A rule that selects nothing has infinite loss. $V$ is the infimum of $\E c(R)$ over all non-anticipating rules, and $V_n$ the corresponding value for $n$ independent uniform observations.
+
+\paragraph{The class of losses.} Let $\ell\ge1$ be an integer. We assume that $c$ is nondecreasing, $c(1)>0$, and $c(r)/r^\ell$ is nonincreasing. Equivalently to the last condition,
+\begin{equation}\label{G} c(r+j)\le(1+j/r)^\ell c(r)\qquad(r\ge1,\ j\ge0);\qquad\text{in particular }c(r)\le c(1)\,r^\ell. \end{equation}
+This holds for $r^\ell$, and for $r(r+1)$ with $\ell=2$. Adding a constant to $c$ adds it to $V$ and $V_n$. After this change every nondecreasing polynomial is in the class for some $\ell$, for instance $(r-1)(r-2)+1$ with $\ell=3$. $K$ denotes constants that depend on $\ell$ only; they may change from line to line, and could be made explicit.
+
+\paragraph{Cells.} Let $\cC$ be a partition of $[0,1]$ into finitely many intervals, $\mu(\cC)$ the largest length. For $n$ uniform observations let the player see only the cell of each. Let $L_{n,\cC}$ be the least expected value of $c(1+\#\{\text{others in strictly lower cells}\})$, and $U_{n,\cC}$ that of $c(1+\#\{\text{others in the same or lower cells}\})$. Both are values of a finite dynamic program: its state is the list of the numbers of past observations in the cells.
+
+\begin{theorem}\label{T:main} Let $n\ge2$. For every loss of the class and every $\cC$,
+\[ L_{n,\cC}\ \le\ V_n\ \le\ V\ \le\ U_{n,\cC}+K\,c(1)\sqrt{\tfrac{\log n}n}\,,\qquad 0\le U_{n,\cC}-L_{n,\cC}\le\tfrac12c(1)\,n^{\ell+2}\mu(\cC). \]
+\end{theorem}
+So with $\mu(\cC)\le n^{-\ell-3}$ both sides are within $K c(1)\sqrt{\log n/n}$ of $V$.
+
+\begin{corollary}\label{C:mem} For $0<\varepsilon<\frac12$ there is a rule for the Poisson model with loss at most $V+\varepsilon c(1)$ which, to judge an atom, uses only its time, its height and the numbers of past atoms in finitely many cells of heights, with at most $K\varepsilon^{-2}\log(1/\varepsilon)$ past atoms counted.
+\end{corollary}
+For losses which are not truncated, such as $c(r)=r$, the optimal rule depends in general on the whole history \cite{G07}. The corollary says that this dependence can be cut at any price $\varepsilon>0$.
+
+\paragraph{What is known.} $V_n\le V$ and $V_n\to V$ are due to Gnedin \cite[Section 4]{G07}. For $c(r)=r$, Gnedin and Carreira \cite[Theorem 5.2]{GC} prove $c'/n\le V-V_n\le C\sqrt{\log n/n}$. Our Proposition~\ref{P:embed} is their construction, with parameters of the same order; Lemma~\ref{L:Z} plays the part of their Lemma 5.1, and moment estimates replace the linearity. The lower cell value is, for $c(r)=r$, essentially the discretisation of Prellberg described in \cite[Section 2.3]{GC}, with all past observations remembered. For $c(r)=r$, fixed $n$ and equal cells, Brice, Bruss, Majumdar and Raskin \cite[Theorems 1 and 2]{BBMR} study the least expected \emph{true} rank of a player who sees the cells only. They prove that it is at least $V_n$ and converges to $V_n$. It is at most our $U_{n,\cC}$, which is cruder but simpler for general $c$. In the literature we know we have not found the two-sided estimate of Theorem~\ref{T:main} for other losses, or Theorem~\ref{T:scheme}.
+
+\section{Cells}
+\begin{lemma}\label{L:cells} $L_{n,\cC}\le V_n\le U_{n,\cC}\le L_{n,\cC}+\frac12c(n)n^2\mu(\cC)$.\end{lemma}
+\begin{proof}
+A rule that sees the cells only is a rule of the full problem, and its true rank is at most $1$ plus the number of others in the same or lower cells. This gives $V_n\le U_{n,\cC}$. For the first inequality, take any rule of the full problem. Its true rank is at least $1$ plus the number of others in strictly lower cells, a function of the cells and of the selected index. The relative positions inside the cells are independent, uniform, and independent of the cells. They act as an external randomisation, which does not lower the value of a problem whose loss depends on the cells only. So $V_n\ge L_{n,\cC}$. Finally apply an optimal rule for $L_{n,\cC}$ in the problem $U_{n,\cC}$. The two losses differ only if two observations share a cell. This has probability at most $\binom n2\mu(\cC)$, and the difference is at most $c(n)$.
+\end{proof}
+
+\section{From $m$ observations to the Poisson model}
+\begin{lemma}\label{L:Z} Let $N(u)$ be the number of values below $u$ among $m$ independent uniform variables, and let $U$ be the value at an index chosen in any way, $R'=1+N(U)$ its rank. There is $Z\ge0$, depending on the $m$ values only, with
+\[ mU\le2(R'+Z)\qquad\text{and}\qquad \E Z^\ell\le15\,\ell! . \]
+\end{lemma}
+\begin{proof}
+Let $Z=\max_{0\le k<m}\bigl(\frac{k+1}2-N(\frac km)\bigr)^+$. If $\frac km\le U\le\frac{k+1}m$, then $\frac{mU}2\le\frac{k+1}2\le N(\frac km)+Z\le N(U)+Z$. Next, $\E e^{-N(k/m)}=(1-\frac km(1-e^{-1}))^m\le e^{-k(1-1/e)}$. Hence $\E e^Z\le1+\sum_{k\ge0}e^{1/2}e^{-k(1/2-1/e)}<15$, and $Z^\ell\le\ell!\,e^Z$.
+\end{proof}
+
+\begin{lemma}\label{L:exit} Let $b=\ell+1$ and let $\chi$ be the rule which stops at the first atom with $(1-t)x\le b$. The height $\zeta$ of the selected atom has $\E\zeta^\ell\le(\ell+1)^{\ell+1}$, and its rank $R_\chi$ has $\E R_\chi^\ell\le K$. In particular $V\le Kc(1)$.\end{lemma}
+\begin{proof}
+In the time $s=-\log(1-t)$ the rule stops at rate $b$, at a level $(1-t)x$ uniform on $[0,b]$. So $\zeta\le be^s$ with $s$ exponential of rate $b$, and $\E e^{\ell s}=b/(b-\ell)=\ell+1$. Given the selected atom, the other atoms form a Poisson process of intensity at most $1$, so $R_\chi-1$ is stochastically at most $\Poi(\zeta)$, and $\E\Poi(\zeta)^\ell\le K(1+\E\zeta^\ell)$.
+\end{proof}
+
+\begin{proposition}\label{P:embed} Let $m\ge2$, let $\sigma$ be a rule for $m$ uniform observations and $v_\sigma=\E c(R')$ its expected loss. Put $d=2\sqrt{(\ell+1)m\log m}$ and suppose $d\le m$. Let $\frac12m^{-1/2}\le\theta\le m^{-1/2}$, $T=1-\theta$, $A=(m+d)/T$. Let the rule $\rho$ apply $\sigma$ to the first $m$ atoms in the rectangle $[0,T]\times[0,A]$ (heights divided by $A$). If nothing has been selected at time $T$, let $\rho$ continue with $\chi$, restarted for the remaining time: it stops at the first atom after $T$ with $(1-t)x\le b$. Then
+\[ \E c(R_\rho)\le v_\sigma+K\,(v_\sigma+c(1))\sqrt{\tfrac{\log m}m}. \]
+\end{proposition}
+\begin{proof}
+Let $\mathcal N$ be the number of atoms in the rectangle, a Poisson variable of mean $m+d$. Write their heights as $A\xi_1,A\xi_2,\dots$, where $(\xi_i)$ is an infinite sequence of independent uniform variables, independent of $\mathcal N$. We put $\varepsilon=\sqrt{\log m/m}$.
+
+\emph{The event $\mathcal N\ge m$.} Here $\sigma$ selects some $\xi_i=U$, $i\le m$, of rank $R'$ among the first $m$. The final rank is $R'+B$, where $B$ counts the other atoms below height $AU$, namely the later ones in the rectangle and those after $T$. Let $M=(\mathcal N-m)^++\Poi(\theta A)$. This is independent of $\xi_1,\dots,\xi_m$, and on our event it is the number of these atoms below height $A$. Hence we may take $B\sim\Bin(M,U)$ given $M$ and $\xi_1,\dots,\xi_m$; we define $B$ in this way also when $\mathcal N<m$, so that the indicator of the event can be dropped in an upper bound. Since $\|\mathcal N-m\|_i\le d+K\sqrt{m+d}$ and $\theta A\le7\sqrt m$ (note that $A\le2m/T$ and $T\ge1-2^{-1/2}$), $\E M^i\le K(m\log m)^{i/2}$ for $1\le i\le\ell$. With $y=mU$ the factorial moments of $B$ given $\xi$ are
+\[ \E[B(B-1)\cdots(B-i+1)\mid\xi]=U^i\,\E[M\cdots(M-i+1)]\le K\varepsilon^iy^i\le K\varepsilon y^i . \]
+Powers are combinations of factorial powers, so $\E[B^j\mid\xi]\le K\varepsilon(y+y^j)$ for $1\le j\le\ell$. For $r\ge1$ we get
+\[ \E\bigl[(1+B/r)^\ell-1\mid\xi\bigr]=\sum_{j=1}^\ell\binom\ell jr^{-j}\,\E[B^j\mid\xi]\le K\varepsilon\bigl(1+(y/r)^\ell\bigr). \]
+Put $r=R'$. By (\ref{G}) and Lemma~\ref{L:Z}, with $(y/R')^\ell\le2^\ell(1+Z/R')^\ell\le4^\ell(1+(Z/R')^\ell)$ and $c(R')\le c(1)R'^\ell$,
+\[ \E\bigl[c(R_\rho);\mathcal N\ge m\bigr]\le\E c(R')+K\varepsilon\,\E\bigl[c(R')+c(1)Z^\ell\bigr]\le v_\sigma+K\varepsilon(v_\sigma+c(1)). \]
+
+\emph{The event $\mathcal N<m$.} By the Chernoff bound $\PP(\mathcal N<m)\le\exp(-\frac{d^2}{2(m+d)})\le\exp(-\frac{d^2}{4m})=m^{-\ell-1}$. Let $\zeta'$ be the height of the atom selected by $\chi$ after $T$, whether or not $\rho$ uses it. Let $X_1$ be the number of atoms after $T$ below $A$, $X_2$ the number after $T$ below $\zeta'$ and other than the selected one, $X_3$ the number before $T$ with height in $[A,\zeta')$. These are functions of the atoms outside the rectangle, so they are independent of $\mathcal N$. If $\rho$ selects in the rectangle, then $R_\rho\le\mathcal N+X_1$. Otherwise $R_\rho\le1+\mathcal N+X_2+X_3$. So on our event $R_\rho\le m+X_1+X_2+X_3$. By scaling, $\theta\zeta'$ has the law of $\zeta$ and $1+X_2$ that of $R_\chi$ in Lemma~\ref{L:exit}. $X_1$ is Poisson of mean $\theta A\le7\sqrt m$, and given $\zeta'$ the variable $X_3$ is Poisson of mean at most $\zeta'$. Hence $\E(m+X_1+X_2+X_3)^\ell\le K(m^\ell+\theta^{-\ell})\le Km^\ell$, and
+\[ \E\bigl[c(R_\rho);\mathcal N<m\bigr]\le c(1)\,m^{-\ell-1}\,Km^\ell=K c(1)/m . \]
+The sum of the two parts gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{T:main}]
+The first inequality and the bound for $U-L$ (with $c(n)\le c(1)n^\ell$) are Lemma~\ref{L:cells}. $V_n\le V$ is Gnedin's; a short proof is as follows. Given that $\nu=n$ atoms lie below a height $a$, their heights in order of time are $n$ independent uniform variables, independent of the rest, and selecting an atom above $a$ costs at least $c(n+1)$, not less than taking the last of the $n$. So a rule of the Poisson model has loss at least $\E[V_\nu;\nu\ge1]$, $\nu\sim\Poi(a)$. As $V_n$ is nondecreasing, this is at least $\PP(\nu\ge n)V_n\to V_n$ as $a\to\infty$. (Monotonicity: tell the player with $n+1$ observations the largest one and its place in advance. Selecting it is never better than selecting any other, and the rest are $n$ independent uniform variables below it.)
+
+For the upper bound let $\sigma$ be optimal for $U_{n,\cC}$. Its true loss $v_\sigma$ is at most $U_{n,\cC}$. If $U_{n,\cC}\ge V$ there is nothing to prove. Otherwise $v_\sigma\le V\le Kc(1)$ by Lemma~\ref{L:exit}. If $d\le n$, Proposition~\ref{P:embed} with $m=n$ gives $V\le U_{n,\cC}+Kc(1)\sqrt{\log n/n}$. The condition $d>n$ holds only for $n\le K$, and then the inequality follows from $V\le Kc(1)$ with a larger $K$.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{C:mem}]
+Take $n\geq2$ minimal with $n\ge K'\varepsilon^{-2}\log(1/\varepsilon)$, $\mu(\cC)\le n^{-\ell-3}$, and $\rho$ of Proposition~\ref{P:embed} for an optimal rule $\sigma$ of $U_{n,\cC}$. Then $v_\sigma\le U_{n,\cC}\le V_n+\frac{c(1)}{2n}\le V+\frac{c(1)}{2n}$. The rule needs the counts of at most $n$ atoms in the cells of $[0,A]$; after $T$ it needs no memory. For $K'$ large the total error is at most $\varepsilon c(1)$.
+\end{proof}
+
+\section{The family of rules used for our numerical upper bounds}
+In \cite{M} the upper bounds for $r(r+1)$ and $r^2$, and in \cite{M1} for $r$, come from rules of the following kind. Fix $W>0$, $0<q<1$, $k_0\geq1$ and a memory $N$. The heights are cut by the points $Wq^{-i}$, $i\in\mathbb Z$, and time by $t_i=1-q^i$, $i\ge0$. During the step $[t_i,t_{i+1})$ the player sees the numbers of past atoms in the bins $(Wq^{-i+k},Wq^{-i+k-1}]$, $k=1,\dots,k_0$, and in the lowest bin $[0,Wq^{-i+k_0}]$. (In the levels $(1-t)x$ the bins move down by one place in each step.) The rule accepts an atom if its distance to the lower end of its bin is less than a cut, which depends on the bin, the time and the counts (cut $0$: never; cut equal to the width: always). At the end of a step it may switch to an exit: ``the first later atom with $(1-t)x\le b$'', $b>\ell$ fixed; it must do so when more than $N$ atoms are seen, or at a final time $t_I$. (The programs also use substeps, several values of $b$, and in \cite{M} exits with a variable $b$. This enlarges the family, and Theorem~\ref{T:scheme} remains true, since the lower estimate holds for all these rules and the proof uses cuts $0$ and full width only.) The rule is priced in a \emph{fictitious} model, in which each rejected atom is replaced by an independent uniform point of its bin, and is counted at height $0$ as soon as its bin has become part of the lowest one. By \cite[Lemma on the fictitious model]{M} the fictitious loss is not smaller than the true one. Let $U(q,k_0,W,N,I)$ be the least fictitious loss in this family with these parameters, for $b=\ell+1$.
+
+\begin{theorem}\label{T:scheme} For every loss of the class, $\inf U(q,k_0,W,N,I)=V$, the infimum over all parameters.\end{theorem}
+\begin{proof}
+``$\ge$'' is the comparison just quoted. For ``$\le$'' fix $m$ with $d\le m$, where $d$ is as in Proposition~\ref{P:embed}. For $q$ near $1$ let $I$ be the least integer with $q^I\le m^{-1/2}$, and $\theta=q^I\in[\frac12m^{-1/2},m^{-1/2}]$, $T=t_I=1-\theta$, $W=A=(m+d)/T$. Given $h>0$ with $2h\sqrt m<1$, choose $k_0$ so large that $q^{k_0}\le h$. The points $Aq^j$, $0\le j\le j_0$, with $j_0=k_0-I$, cut $[0,A]$ into a partition $\cC$ (after division by $A$), whose lowest cell is $[0,q^{k_0-I}]$. Its largest cell is at most $\max(1-q,\,2h\sqrt m)$. In every step before $T$ the bins below $A$ are $\cC$ or finer, since the lowest bin is $[0,Aq^{k_0-i}]$ with $i<I$. So the counts determine the counts in $\cC$, and the number of past atoms below $A$.
+
+Let $\sigma$ be optimal for $U_{m,\cC}$, and let $\rho'$ be the rule which applies $\sigma$ to the first $m$ atoms below $A$ and switches to the exit at $T$, or earlier if more than $N$ atoms are seen. It belongs to the family, because $\sigma$ depends on the counts only. Let $\rho$ be the same rule without the restriction to $N$ atoms; it is the rule of Proposition~\ref{P:embed}. Now let $m$ be fixed and let $q\to1$, $h\to0$, $N\to\infty$. We compare the fictitious loss of $\rho'$ with the true loss of $\rho$, on the same atoms. The two rules select the same atom except when more than $N$ atoms are seen before $T$. At most the atoms below $A/\theta\le2A\sqrt m$ are ever seen, and this is a finite number whose law does not depend on $q,h,N$ up to the convergence of $\theta$ and $A$; so this event has a probability tending to $0$. Otherwise the true and the fictitious rank of the selected atom differ only through past atoms whose bin contains its height. If the atom is selected in the rectangle, or by the exit, the probability that some atom before $T$ has height in the same bin tends to $0$. Hence the fictitious loss of $\rho'$ minus the true loss of $\rho$ tends to $0$ in probability.
+
+To pass to expectations we show that the $\ell$th powers of both ranks are uniformly integrable, $m$ being fixed. Let $t_e$ be the smaller of $T$ and the end of the first step in which more than $N$ atoms are seen (for $\rho$: $t_e=T$), let $\zeta_1/(1-t_e)$ be the height selected by the exit started at $t_e$, whether or not it is used, and $\bar h=\max(A,\zeta_1/\theta)$. In a rank, a past atom counted at a redrawn position below the selected height has true height at most $\bar h/q$, or lies in the lowest bin, below $A/q$. So both ranks are at most $1+Y_1+Y_2+Y_3$, where $Y_1$ is the number of atoms before the start of the exit below $\bar h/q$, $Y_2$ the number of atoms after this start below the height selected by the exit, and $Y_3$ the number of all atoms below $A/q$. By scaling, $\zeta_1$ and $1+Y_2$ have the laws of $\zeta$ and $R_\chi$ in Lemma~\ref{L:exit}. These have finite moments of order $\ell+\frac12<b$, by the same proof. As $\zeta_1$ is independent of the past at $t_e$, and the number of atoms before $t_e$ below a fixed height is at most that before time $1$, we have $\E Y_1^{\ell+1/2}\le\E\,\Pi(\max(A,\zeta_1/\theta)/q)^{\ell+1/2}$ with a unit Poisson process $\Pi$ independent of $\zeta_1$. This is bounded for $q\ge\frac12$. $Y_3$ is Poisson of bounded mean. So the losses are uniformly integrable, and the difference of the expected losses tends to $0$. Therefore, by Proposition~\ref{P:embed} and Lemma~\ref{L:cells},
+\[ \inf U\le\limsup\,\E c(R_\rho)\le V_m+K(V_m+c(1))\sqrt{\tfrac{\log m}m}. \]
+Let $m\to\infty$; since $V_m\le V$, the infimum is at most $V$.
+\end{proof}
+
+\begin{remark} Theorem~\ref{T:scheme} concerns the exact fictitious loss of the rules. In \cite{M,M1} this loss is bounded from above by a computation in small time steps, which adds a further error; we do not claim a rate for it. For the efficient lower bounds of \cite{M}, which use thinning, we have no proof of convergence. The lower side of Theorem~\ref{T:main} is $L_{n,\cC}$, which is much more expensive.\end{remark}
+\begin{remark} The error $\sqrt{\log n/n}$ comes from the embedding and is probably not the true order of $V-V_n$; see \cite{GC}, where this is an open problem for $c(r)=r$.\end{remark}
+
+\section{Small cases}
+\texttt{cells.py} computes $L_{n,\cC}$ and $U_{n,\cC}$ for $M$ equal cells in rational arithmetic. For $c(r)=r$ the intervals contain the known values $V_2=1.25$, $V_3=1.391552$, $V_4=1.493298$ (see \cite[Table 2]{GC}). The number of states grows like $\binom{n+M}n$, so this is an illustration only.
+\begin{center}\begin{tabular}{lrrcc}\toprule loss & $n$ & $M$ & $L$ & $U$\\\midrule
+$r$ & 2 & 100 & 1.2450 & 1.2550\\ $r$ & 3 & 100 & 1.3825 & 1.4006\\ $r$ & 4 & 28 & 1.4482 & 1.5396\\
+$r(r+1)$ & 3 & 100 & 3.6604 & 3.7428\\ $r(r+1)$ & 5 & 14 & 4.1891 & 5.4289\\ $r^2$ & 4 & 28 & 2.6104 & 2.9707\\\bottomrule\end{tabular}\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{BBMR} L.~Brice, F.~T.~Bruss, A.~Majumdar, J.-F.~Raskin, Algorithms for Robbins' problem using Markov decision processes, arXiv:2608.27419 (2026).
+\bibitem{G07} A.~Gnedin, Optimal stopping with rank-dependent loss, \emph{J. Appl. Probab.} 44 (2007), 996--1011, arXiv:0705.2976.
+\bibitem{GC} A.~Gnedin, M.~C.~S.~Carreira, Robbins' minimum rank problem, arXiv:2612.20230 (2026).
+\bibitem{M} H.~Moriceau, Robbins' problem with quadratic losses: bounds for $r(r+1)$ and $r^2$, in this repository (2026).
+\bibitem{M1} H.~Moriceau, A computer-assisted upper bound $V<2.31294$ in Robbins' problem, in this repository (\texttt{paper/upper\_bound.pdf}) (2026).
+\end{thebibliography}
+\end{document}

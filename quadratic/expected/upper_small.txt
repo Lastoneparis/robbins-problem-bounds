@@ -1,0 +1,2 @@
+loss r(r+1) K 10 N 4 W 0x1.0cccccccccccdp+2 nsub 3 steps 26 states 1365 :  bound 12.3145383893  (0x1.8a10b2cfe6b1ep+3)
+loss r^2 K 10 N 4 W 0x1.0cccccccccccdp+2 nsub 3 steps 26 states 1365 :  bound 9.8376188961  (0x1.3acdc6249c37ap+3)
