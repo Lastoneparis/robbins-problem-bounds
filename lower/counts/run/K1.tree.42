@@ -1,0 +1,7 @@
+C 6 L0 12 
+C 134 S0 S2 S1 S0 L1 3 6 .iaaaaa..iaaaa...iia.....i.. L1 3 7 .jaaaaaa..jaaaa....jja......j... S2 L1 3 7 .aaaaaaa.ffaaaa...ffaa.....ff... L1 3 7 .aaaaaaa.ffaaaa...ffaa.....ff... S1 L1 3 7 .jaaaaaa..jaaaa....jja......j... S2 L1 3 7 .aaaaaaa.ffaaaa...ffaa.....ff... L1 3 7 .aaaaaaa.ffaaaa...ffaa.....ff... S1 S2 L1 4 8 .kaaaaaaa..kkaaaa....kkaa......kka.......k... L1 4 8 .kaaaaaaa..kkaaaa....kkaa......kka.......k... S2 S0 L1 4 7 .faaaaaa.iiaaaaa..iiaaa....iia......i... L1 4 8 .haaaaaaa.iiaaaaa...iiaaaa....iiha......ii... S0 L1 4 7 .faaaaaa.iiaaaaa..iiaaa....iia......i... L1 4 8 .haaaaaaa.iiaaaaa...iiaaaa....iiha......ii... 
+C 262 S0 S2 S1 L1 6 11 .kjfaaaaaaaa..kkhfaaaaaa...kkhfaaaa.....kkjhfa.......kkkhf.......kkk..........k..... L1 6 11 .lhaaaaaaaaa.llicaaaaaaa..llihaaaaa....llihaaaa.....llihca......llli.........ll..... L1 6 11 .lhaaaaaaaaa.llieaaaaaaa..llihaaaaa....lliheaaa.....llihea......lllli........lll.... S1 L1 7 12 .kkhdaaaaaaaa..kkigaaaaaaa...kkihgaaaa.....kkkigdaa......kkkihg.......kkkki.........kkk...........k..... S0 L1 7 12 .mieaaaaaaaaa.mmjgaaaaaaaa..mmjgaaaaaa....mmjgeaaa......mmjiga.......mmmji.........mmm...........m...... L1 7 12 .jjfaaaaaaaaa.jjjgcaaaaaaa..jjjgfaaaaaa...jjjjfaaaa.....jjjjgca......jjjjjg........jjjj..........jj..... 
+C 390 L0 12 
+C 518 L0 7 
+C 646 L0 5 
+C 774 L0 12 

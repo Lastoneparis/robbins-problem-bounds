@@ -1,0 +1,12 @@
+C 16 L1 2 9 ....khhhhh.....kkhh.......kk.. 
+C 144 S1 L1 5 7 ..aaaaaa..laaaa....aaaa....laa......l.......l... S1 L1 5 7 ..aaaaaa..caaaaa..caaaa....caa.....caa......c... S2 S0 L1 4 6 .laaaaa..aaaaa..laaa....aa.....l... L1 5 7 .maaaaaa..aaaaaa..maaaa....aaa.....ma......m.... S0 L1 4 6 .laaaaa..aaaaa..laaa....aa.....l... L1 5 7 .maaaaaa..aaaaaa..maaaa....aaa.....ma......m.... 
+C 272 L1 8 10 maaaaaaaaaa.aaaaaaaaaa.aaaaaaaaa..maaaaaaa...maaaaaaa...maaaaaa.....maaa.......maa........m........ 
+C 400 S1 L1 8 14 ...ljheaaaaaaaa...lljhgeaaaaaa....lljhgeaaaaa.....lljhhgeaa.......lljjhgee.......llljjhh.........llljj...........lll.............l..... S0 L1 8 13 ..mifaaaaaaaaa...migbaaaaaaa...miigbaaaaaa....miigfaaaa.....mmiigfbaa......mmiigfb........mmiig.........mmii...........mm..... L1 9 14 ..jjgcaaaaaaaaa...jigdaaaaaaaa...jjigdaaaaaaa....jjiggaaaaaa....jjjiggcaaa......jjjiggda........jjjigg.........jjjji...........jjj............jj...... 
+C 528 L0 12 
+C 656 S2 L0 0 L0 0 
+C 784 S2 S0 L0 2 L0 2 L0 2 
+C 912 S2 S0 L0 1 L0 1 S0 L0 1 L0 1 
+C 1040 L0 0 
+C 1168 S1 L0 6 S1 L0 5 S1 L0 4 S2 L0 4 L0 4 
+C 1296 L0 4 
+C 1424 L0 4 

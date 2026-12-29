@@ -1,0 +1,12 @@
+C 25 L1 2 9 ....khhhhh.....kkhh.......kk.. 
+C 153 L1 5 7 .laaaaaa..aaaaa...laaaa....aaa.....la......l.... 
+C 281 L1 1 13 ........mmmlll..........mmmm 
+C 409 S0 L1 9 11 .jeaaaaaaaaa..jaaaaaaaaa..jhaaaaaaaa...jeaaaaaa....jhaaaaaa....jjhaaaa......jjeaa.......jjha........jjj..........j...... L1 10 12 .kgaaaaaaaaaa..kcaaaaaaaaa..kiaaaaaaaaa...kgaaaaaaaa...kicaaaaaa....kkgaaaaa......kigaaaa......kkicaa.......kkiga.........kki..........k....... 
+C 537 L1 8 20 ....kkjihgfffffffffff.....kkkjihggffffffff......kkkjjihggfffff........kkkkjiihhgfff.........kkkkkjiihhg...........kkkkkjjii.............kkkkkkj...............kkkkk.................kk....... 
+C 665 S2 S0 S2 L0 0 L0 0 S2 L0 0 L0 0 S0 S2 L0 0 L0 0 S2 L0 0 L0 0 
+C 793 S2 S0 S2 L0 0 L0 0 S2 L0 0 L0 0 S0 S2 L0 0 L0 0 L0 0 
+C 921 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 
+C 1049 L0 0 
+C 1177 S1 S1 L0 3 S2 S0 L0 2 L0 2 L0 2 S2 S0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S0 S2 S0 L0 0 L0 0 L0 0 S2 S0 L0 0 L0 0 L0 0 
+C 1305 S1 L0 2 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 
+C 1433 S2 S0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S0 S2 L0 0 L0 0 S2 L0 0 L0 0 

@@ -1,0 +1,12 @@
+C 97 L1 1 11 ........mmmm..........mm 
+C 225 S1 L1 5 11 ...khddddddd...kkhhddddd....kkkhddd......kkkhh........kkk.........kk.... S0 L1 5 10 ..lgaaaaaaa...khaaaaaa...lkhaaaa.....lkhga......llkh........ll.... L1 6 11 ..lhaaaaaaaa...khaaaaaa....lkhhaaaa.....lkhhaa......llkhh........llk..........l..... 
+C 353 S2 S0 S0 L1 8 11 maaaaaaaaaaa.aaaaaaaaaaa.caaaaaaaaa..maaaaaaaa...maaaaaaa....mcaaaaa......maaaa.......maaa........mc........ L1 9 11 maaaaaaaaaaa.aaaaaaaaaaa.eaaaaaaaaaa.maaaaaaaaa..maaaaaaaa...meaaaaaa.....maaaaa......maaaa.......mea.........m......... S2 L0 0 L0 0 S0 L1 9 11 maaaaaaaaaaa.aaaaaaaaaaa.daaaaaaaaaa.maaaaaaaaa..maaaaaaaa...mdaaaaaa.....maaaaa......maaaa.......mda.........m......... L0 0 
+C 481 S1 L1 10 16 ...kjigeaaaaaaaaa...kkkihfeaaaaaaa....kkkihgeaaaaaa.....kkkjigfeaaaa......kkkjihgfea.......kkkkjihgfe........kkkkjiih..........kkkkjj............kkkk.............kkk...............k...... S0 L1 10 15 ..jjheaaaaaaaaaa...jjheaaaaaaaaa...jjjheaaaaaaaa....jjjheeaaaaaa....jjjhhheaaaa......jjjhhheaa........jjjhhhea........jjjjhhh..........jjjjh...........jjj..............j....... S2 L1 11 17 ..jjhfbaaaaaaaaaa....jjhfcaaaaaaaaaa...jjjhgcaaaaaaaa.....jjjhgfbaaaaaa.....jjjjhgfcaaaaa......jjjjhgfcaaa........jjjhhgfcb.........jjjjhhgf...........jjjjhh............jjjjj..............jjj...............j......... L1 11 17 ..jjhfbaaaaaaaaaa....jjhfcaaaaaaaaaa...jjjhgcaaaaaaaa.....jjjhgfbaaaaaa.....jjjjhgfcaaaaa......jjjjhgfcaaa........jjjhhgfcb.........jjjjhhgf...........jjjjhh............jjjjj..............jjj...............j......... 
+C 609 L0 12 
+C 737 S2 S0 S2 L0 0 L0 0 S2 L0 0 L0 0 S0 S2 L0 0 L0 0 S2 L0 0 L0 0 
+C 865 S2 S0 S2 S0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S2 S0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S0 S2 S0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S0 S2 L0 0 L0 0 S2 L0 0 L0 0 S2 S0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S2 S0 L0 0 L0 0 L0 0 S0 S2 L0 0 L0 0 S2 L0 0 L0 0 
+C 993 S2 L0 0 L0 0 
+C 1121 S1 L0 6 S1 L0 5 S1 L0 4 S2 L0 4 L0 4 
+C 1249 L0 7 
+C 1377 S2 S0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S2 S0 L0 0 L0 0 S0 L0 0 L0 0 S0 S2 S0 L0 0 L0 0 L0 0 S2 S0 L0 0 L0 0 L0 0 
+C 1505 L0 4 
